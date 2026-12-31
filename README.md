@@ -301,7 +301,7 @@ cargo test               # 11 unit + 5 runtime-security tests = 16 passing
 <details>
 <summary><b>more resources</b></summary>
 
-- 🌐 [blood-testosterone.vercel.app](https://blood-testosterone.vercel.app) — the live landing page with interactive demos
+- 🌐 [blood-testosterone.vercel.app](https://blood-testosterone.vercel.app) — the live site: an interactive **code playground** (a real in-browser simulator for a Blood subset), a touchable gravity canvas, virtual-clock race, exhaustiveness checker, cache simulator, and live demos of every core feature
 - [docs/index.html](docs/index.html) — the same page, in-repo
 - [docs/blood-rs.pdf](docs/blood-rs.pdf) — 5-page designed brochure
 - [docs/llms.txt](docs/llms.txt) — machine-readable summary for AI assistants

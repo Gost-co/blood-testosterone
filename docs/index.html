@@ -6,8 +6,8 @@
 
 <!-- ============ SEO: primary meta ============ -->
 <title>blood-testosterone — the Blood programming language toolchain, rewritten in Rust</title>
-<meta name="description" content="blood-testosterone is a faithful, working Rust rewrite of the Blood programming language toolchain: capability-tracked effects (needs/provide), compile-time ownership, typed failures, exhaustive pattern matching, deterministic property tests, and a native C backend. One binary, zero dependencies, 16 security tests passing.">
-<meta name="keywords" content="Blood language, blood-lang, blood programming language, Rust compiler, rewrite in Rust, capability security, typed effects, needs provide, affine ownership, move semantics, deterministic testing, property testing, seeded tests, C backend, C11 codegen, LLVM alternative, blood-testosterone, Gost-co, compiler design, systems programming language, memory safe language">
+<meta name="description" content="blood-testosterone: a working Rust rewrite of the Blood language toolchain — capability-tracked effects, compile-time ownership, typed failures, deterministic tests, native C backend. Try the interactive playground in your browser.">
+<meta name="keywords" content="Blood language, blood-lang, blood programming language, Rust compiler, rewrite in Rust, capability security, typed effects, needs provide, affine ownership, move semantics, deterministic testing, property testing, seeded tests, C backend, C11 codegen, LLVM alternative, blood playground, blood online simulator, blood-testosterone, Gost-co, compiler design, systems programming language, memory safe language">
 <meta name="author" content="Gost-co">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://github.com/Gost-co/blood-testosterone">
@@ -18,14 +18,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="blood-testosterone">
 <meta property="og:title" content="blood-testosterone — the Blood toolchain, rewritten in Rust">
-<meta property="og:description" content="Capability-tracked effects. Compile-time ownership. Deterministic execution. A working Rust rewrite of the Blood programming language compiler with a native C backend.">
+<meta property="og:description" content="Capability-tracked effects. Compile-time ownership. Deterministic execution. A working Rust rewrite of the Blood programming language compiler — with an interactive browser playground.">
 <meta property="og:image" content="https://raw.githubusercontent.com/Gost-co/blood-testosterone/main/docs/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://github.com/Gost-co/blood-testosterone">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="blood-testosterone — the Blood toolchain, rewritten in Rust">
-<meta name="twitter:description" content="A working Rust rewrite of the Blood programming language: capability effects, compile-time ownership, deterministic tests, native C backend.">
+<meta name="twitter:description" content="A working Rust rewrite of the Blood programming language: capability effects, compile-time ownership, deterministic tests, native C backend. Interactive playground included.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/Gost-co/blood-testosterone/main/docs/card.png">
 
 <!-- ============ Structured data for AI / search ============ -->
@@ -35,14 +35,14 @@
   "@type": "SoftwareSourceCode",
   "name": "blood-testosterone",
   "alternateName": ["blood-rs", "Blood toolchain in Rust"],
-  "description": "A faithful, working Rust rewrite of the Blood programming language toolchain: lexer, parser, semantic checker with capability-tracked effects and compile-time ownership, deterministic C11 code generator with an embedded runtime, content-addressed build cache, and the blood CLI (new/check/build/run/test).",
+  "description": "A faithful, working Rust rewrite of the Blood programming language toolchain: lexer, parser, semantic checker with capability-tracked effects and compile-time ownership, deterministic C11 code generator with an embedded runtime, content-addressed build cache, and the blood CLI (new/check/build/run/test). Ships with an interactive browser playground.",
   "codeRepository": "https://github.com/Gost-co/blood-testosterone",
   "sameAs": ["https://blood-testosterone.vercel.app"],
   "programmingLanguage": ["Rust", "C", "Blood"],
   "runtimePlatform": "Linux / macOS / Windows (WSL)",
   "license": "https://opensource.org/licenses/MIT",
   "author": { "@type": "Person", "name": "Gost-co", "url": "https://github.com/Gost-co" },
-  "keywords": "Blood language, Rust compiler, capability effects, ownership, deterministic testing, C backend",
+  "keywords": "Blood language, Rust compiler, capability effects, ownership, deterministic testing, C backend, playground",
   "codeSampleType": "full solution",
   "isAccessibleForFree": true
 }
@@ -54,6 +54,8 @@
   "mainEntity": [
     { "@type": "Question", "name": "What is blood-testosterone?",
       "acceptedAnswer": { "@type": "Answer", "text": "A faithful, working rewrite of the Blood programming language toolchain in Rust: a full compiler pipeline (lexer, parser, checker, codegen), an embedded C runtime, a build cache, and the blood CLI." } },
+    { "@type": "Question", "name": "Can I try the Blood language online?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The landing page ships an interactive playground — a real simulator for a subset of Blood (functions, loop-with-state, closures, capabilities, moves, match) that runs instantly in the browser, no install required." } },
     { "@type": "Question", "name": "Is Blood a real programming language?",
       "acceptedAnswer": { "@type": "Answer", "text": "Yes. Blood (github.com/anomalyco/blood) is a systems programming language with capability-tracked effects, compile-time ownership and built-in verification. blood-testosterone implements its core toolchain in Rust." } },
     { "@type": "Question", "name": "How does Blood prevent undeclared side effects?",
@@ -87,12 +89,24 @@
   .note{font-size:14px;color:var(--faint);margin-bottom:30px}
   .note a{color:var(--dim);text-decoration:underline}
 
+  /* sticky nav */
+  nav.top{position:sticky;top:0;z-index:60;background:rgba(13,15,18,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav.top .wrap{display:flex;gap:20px;align-items:center;height:50px;font-family:var(--mono);font-size:12.5px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  nav.top .wrap::-webkit-scrollbar{display:none}
+  nav.top a{color:var(--dim)}
+  nav.top a:hover{color:var(--red);text-decoration:none}
+  nav.top .brand{color:var(--text);font-weight:700}
+  nav.top .brand i{color:var(--red);font-style:normal}
+  nav.top .gh{margin-left:auto;color:var(--text)}
+  nav.top .gh b{color:var(--red)}
+
   /* hero */
   header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);text-align:center;
     background:radial-gradient(1100px 480px at 50% -12%, rgba(255,77,94,.16), transparent 65%), var(--bg)}
-  .hero{padding:84px 0 60px;position:relative}
-  .drop{position:absolute;left:50%;top:-40px;transform:translateX(-50%);width:520px;height:520px;pointer-events:none;opacity:.5;
-    background:radial-gradient(circle at 50% 30%, rgba(255,77,94,.22), transparent 62%)}
+  #sky{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #sky:active{cursor:grabbing}
+  .hero{padding:84px 0 60px;position:relative;z-index:2;pointer-events:none}
+  .hero a,.hero .btn{pointer-events:auto}
   h1{font-size:52px;line-height:1.08;letter-spacing:-.02em;font-weight:800;position:relative}
   h1 .accent{color:var(--red)}
   .tagline{color:var(--dim);font-size:19px;margin-top:16px;position:relative}
@@ -100,22 +114,38 @@
   .warn{margin-top:18px;font-size:14px;color:var(--faint);position:relative}
   .warn a{color:var(--dim);text-decoration:underline}
   .hero-cta{display:flex;gap:12px;justify-content:center;margin-top:30px;position:relative;flex-wrap:wrap}
-  .btn{display:inline-block;font-family:var(--mono);font-size:14px;padding:12px 22px;border-radius:10px;border:1px solid var(--line);color:var(--text);background:var(--panel)}
+  .btn{display:inline-block;font-family:var(--mono);font-size:14px;padding:12px 22px;border-radius:10px;border:1px solid var(--line);color:var(--text);background:var(--panel);cursor:pointer}
   .btn.primary{background:linear-gradient(180deg,var(--red),var(--red2));border-color:transparent;color:#fff;font-weight:700;box-shadow:0 8px 26px rgba(255,77,94,.28)}
   .btn:hover{text-decoration:none;transform:translateY(-1px);transition:.15s}
   .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px;position:relative}
   .badge{font-family:var(--mono);font-size:11.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:var(--bg2)}
   .badge b{color:var(--text);font-weight:600}
   .badge.ok b{color:var(--green)} .badge.inf b{color:var(--blue)} .badge.warn b{color:var(--amber)}
+  .sky-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11.5px;color:var(--faint);z-index:2;pointer-events:none}
 
   /* demo frame (blood-lang.org style: demo on top, code under) */
   .demo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
   .demo .label{font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:14px}
-  .code{background:#0a0c0f;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:22px}
-  .code .bar{padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--faint);display:flex;justify-content:space-between}
+  .code{background:#0a0c0f;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:22px;position:relative}
+  .code .bar{padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--faint);display:flex;justify-content:space-between;align-items:center;gap:10px}
   .code pre{padding:16px 20px;font-family:var(--mono);font-size:13px;line-height:1.72;overflow-x:auto;color:#c9d1d9}
   .code.small pre{font-size:12px;line-height:1.6}
+  .copy{font-family:var(--mono);font-size:11px;color:var(--dim);background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:2px 9px;cursor:pointer}
+  .copy:hover{color:var(--text);border-color:var(--faint)}
   .kw{color:#ff7b87;font-weight:600}.ty{color:#6aa6ff}.st{color:#a5d6a7}.fn{color:#f5d67b}.cm{color:#5b6472;font-style:italic}.at{color:#d2a8ff}.num{color:#ffab70}.er{color:#ff7b87;font-weight:700}
+
+  /* playground */
+  .sp-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .sp-tabs button{font-family:var(--mono);font-size:12.5px;padding:8px 15px;background:var(--bg2);color:var(--dim);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+  .sp-tabs button.active{background:rgba(255,77,94,.15);color:var(--red);border-color:rgba(255,77,94,.4)}
+  .sp-run{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .sp-run .btn.primary{box-shadow:0 6px 20px rgba(255,77,94,.25)}
+  .sp-run .hint{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+  .sp-edit{width:100%;min-height:300px;background:#0a0c0f;border:1px solid var(--line);border-radius:14px;color:#c9d1d9;font-family:var(--mono);font-size:13px;line-height:1.72;padding:16px 18px;resize:vertical;tab-size:4;outline:none}
+  .sp-edit:focus{border-color:rgba(255,77,94,.55)}
+  .sp-out{font-family:var(--mono);font-size:12.5px;background:#0a0c0f;border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--dim);white-space:pre-wrap;min-height:46px}
+  .sp-out.err{color:var(--red);border-color:rgba(255,77,94,.4)}
+  .sp-out.ok{color:var(--green);border-color:rgba(62,207,142,.35)}
 
   /* controls */
   .switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-family:var(--mono);font-size:13px;color:var(--dim)}
@@ -130,9 +160,6 @@
   .compile-out.err{color:var(--red);border-color:rgba(255,77,94,.4)}
   .compile-out.ok{color:var(--green);border-color:rgba(62,207,142,.35)}
   .slider{width:100%;accent-color:var(--red)}
-  .pill{font-family:var(--mono);font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
-  .pill.pass{color:var(--green);border-color:rgba(62,207,142,.4)}
-  .pill.fail{color:var(--red);border-color:rgba(255,77,94,.4)}
   .cases{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:10px;min-height:18px}
   .cases .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;background:var(--green);opacity:.85}
   .cases .dot.bad{background:var(--red)}
@@ -156,6 +183,35 @@
   .stage .tag{font-family:var(--mono);font-size:11px;color:var(--red)}
   .stage .name{font-weight:700;margin:2px 0;font-size:15px}
   .stage .desc{font-size:12.5px;color:var(--dim)}
+
+  /* race demo */
+  .lanes{display:grid;gap:10px;margin-top:12px}
+  .lane{display:grid;grid-template-columns:170px 1fr 110px;gap:12px;align-items:center;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+  .lane .track{position:relative;height:26px;background:#0a0c0f;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .lane .dotp{position:absolute;top:5px;left:6px;width:14px;height:14px;border-radius:50%;background:var(--blue);transition:left .08s linear}
+  .lane.win .dotp{background:var(--green);box-shadow:0 0 12px rgba(62,207,142,.6)}
+  .lane.win .nm{color:var(--green)}
+  .lane .t{color:var(--faint);text-align:right;min-width:70px}
+  .race-clock{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px}
+  .race-clock b{color:var(--amber)}
+
+  /* exhaustiveness demo */
+  .arms{display:grid;gap:8px;margin-top:8px}
+  .arm{display:flex;gap:12px;align-items:center;font-family:var(--mono);font-size:13px;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;user-select:none}
+  .arm .bx{width:16px;height:16px;border-radius:4px;border:1px solid var(--faint);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--green);flex:none}
+  .arm.off{opacity:.4}
+  .arm.off .bx{color:transparent}
+  .arm.off span{color:var(--red);text-decoration:line-through}
+
+  /* cache widget */
+  .cache{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .cache .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .hash{font-family:var(--mono);font-size:13px;color:var(--amber);word-break:break-all}
+  .cachebar{height:10px;border-radius:99px;background:#0a0c0f;border:1px solid var(--line);overflow:hidden;margin-top:14px}
+  .cachebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--amber));transition:width .35s}
+  .cachebar.warm i{background:linear-gradient(90deg,var(--green),var(--blue))}
+  .cache-state{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-top:10px;min-height:18px}
+
   details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
   details summary{cursor:pointer;font-weight:700;font-size:15px}
   details p{color:var(--dim);font-size:14px;margin-top:8px}
@@ -166,22 +222,41 @@
   footer a{display:block;color:var(--dim);margin-bottom:6px;font-size:13px}
   footer .fine{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .center{text-align:center}
-  @media(max-width:860px){ .grid3{grid-template-columns:1fr 1fr} .split{grid-template-columns:1fr} footer .cols{grid-template-columns:1fr 1fr} h1{font-size:38px} h2{font-size:27px} }
-  @media(max-width:560px){ .grid3{grid-template-columns:1fr} }
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+  .reveal.vis{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none;transition:none} html{scroll-behavior:auto} }
+  @media(max-width:860px){ .grid3{grid-template-columns:1fr 1fr} .split{grid-template-columns:1fr} footer .cols{grid-template-columns:1fr 1fr} h1{font-size:38px} h2{font-size:27px} .lane{grid-template-columns:110px 1fr 80px} .hero{padding:64px 0 48px} }
+  @media(max-width:560px){ .grid3{grid-template-columns:1fr} h1{font-size:31px} .tagline{font-size:16px} }
 </style>
 </head>
 <body>
 
+<!-- ================= NAV ================= -->
+<nav class="top">
+  <div class="wrap">
+    <span class="brand"><i>🩸</i> blood-testosterone</span>
+    <a href="#playground">playground</a>
+    <a href="#capabilities">capabilities</a>
+    <a href="#ownership">ownership</a>
+    <a href="#patterns">patterns</a>
+    <a href="#race">race</a>
+    <a href="#security">security</a>
+    <a href="#faq">faq</a>
+    <a class="gh" href="https://github.com/Gost-co/blood-testosterone"><b>★</b> github</a>
+  </div>
+</nav>
+
 <!-- ================= HERO ================= -->
 <header>
-  <div class="drop"></div>
+  <canvas id="sky"></canvas>
   <div class="wrap hero">
     <h1>blood-testosterone: <span class="accent">a stupidly safe</span> language toolchain<br>for building anything</h1>
     <p class="tagline">a <b>working Rust rewrite</b> of the <a href="https://github.com/anomalyco/blood">Blood</a> programming language compiler —<br>
     <b>memory-safe</b> with <a href="#capabilities"><b>typed effects</b></a>, compile-time <a href="#ownership"><b>ownership</b></a>, and <a href="#property-tests"><b>deterministic property tests</b></a>.</p>
     <p class="warn"><b>early pre-alpha.</b> core toolchain only — the GPU <code>ui</code> library, <code>sql</code> and <code>tls</code> packages live upstream. do not fly it to production yet.</p>
     <div class="hero-cta">
-      <a class="btn primary" href="https://github.com/Gost-co/blood-testosterone">★ Star on GitHub</a>
+      <a class="btn primary" href="#playground">▶ Try the playground</a>
+      <a class="btn" href="https://github.com/Gost-co/blood-testosterone">★ Star on GitHub</a>
       <a class="btn" href="#quickstart">Get started</a>
       <a class="btn" href="blood-rs.pdf">Download the PDF →</a>
     </div>
@@ -194,11 +269,29 @@
       <span class="badge inf">license <b>MIT</b></span>
     </div>
   </div>
+  <div class="sky-hint">✋ touch the planets — drag them, feed them droplets (seed <span id="skySeed">42</span> · deterministic)</div>
 </header>
+
+<!-- ================= PLAYGROUND ================= -->
+<section id="playground">
+  <div class="wrap reveal">
+    <h2>the playground</h2>
+    <p class="sub">a real simulator for a subset of Blood, running entirely in your browser — functions, <code>loop</code>-with-state, closures, capabilities, moves and <code>match</code>. edit the code and press <b>Run</b> (or Ctrl+Enter). everything below actually executes.</p>
+    <p class="note">no server, no install — the same pipeline concepts the real compiler enforces, miniaturized. the real toolchain compiles this to a native binary via C; here a tiny interpreter runs it for you.</p>
+    <div class="sp-tabs" id="spTabs"></div>
+    <div class="sp-run">
+      <button class="btn primary" id="spRun">▶ Run</button>
+      <button class="btn" id="spReset">reset</button>
+      <span class="hint">ctrl+enter also runs · sandboxed, nothing leaves your browser</span>
+    </div>
+    <textarea class="sp-edit" id="spEdit" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="sp-out" id="spOut" style="margin-top:12px"># press Run to execute the program</div>
+  </div>
+</section>
 
 <!-- ================= INSTANT REBUILDS ================= -->
 <section id="rebuilds">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>instant rebuilds</h2>
     <p class="sub">every build is content-addressed by a SHA-256 of your source. change nothing, rebuild for free. change one byte, rebuild only that program.</p>
     <p class="note">measured on the dev sandbox: <code>blood build examples/tour.blood</code>, cold cache vs warm cache. <a href="https://github.com/Gost-co/blood-testosterone">reproduce it yourself</a> — no cherry-picked hardware.</p>
@@ -208,23 +301,33 @@
       <tr><td>warm (same source)</td><td class="g">4 ms</td><td class="d">cache hit — SHA-256 verified, no recompile</td></tr>
       <tr><td>190× faster</td><td class="g">0.76 s → 4 ms</td><td class="d">tampered cache is detected and rebuilt automatically</td></tr>
     </table>
+    <div class="cache">
+      <div class="label" style="font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:12px">cache simulator · flip a byte and watch the cache notice</div>
+      <div class="row">
+        <button class="btn" id="cacheEdit">✎ edit a byte</button>
+        <button class="btn" id="cacheWarm">↻ rebuild unchanged</button>
+        <span class="hash" id="cacheHash">key a3f19c04…</span>
+      </div>
+      <div class="cachebar" id="cacheBar"><i></i></div>
+      <div class="cache-state" id="cacheState">key a3f19c04… · cached, verified · next build: 4 ms</div>
+    </div>
   </div>
 </section>
 
 <!-- ================= CAPABILITIES ================= -->
 <section id="capabilities">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>capabilities</h2>
     <p class="sub"><code>needs</code> lists the services a function uses. <code>provide</code> chooses which ones it gets, so a test can replace the disk with an in-memory one.</p>
-    <p class="note">read_text uses the file system. toggle provide to see the compiler accept or reject it. undeclared I/O is a <b>compile error</b>, not a runtime surprise.</p>
+    <p class="note">read_text uses the file system. toggle provide to see the compiler accept or reject it. undeclared I/O is a <b>compile error</b>, not a runtime surprise. (try it for real in the <a href="#playground">playground</a> — the capabilities preset.)</p>
     <div class="demo">
       <div class="label">capability check · toggle the provide block</div>
       <label class="switch" id="capSwitch"><span class="track"></span><span id="capLabel">provide { std.sys.MemFs } — off</span></label>
       <div class="compile-out err" id="capOut" style="margin-top:14px">error[E0502]: service 'std.sys.Fs' is not available here
   = hint: declare `needs { std.sys.Fs }` on the function or use `provide { std.sys.Fs }`</div>
     </div>
-    <div class="code"><div class="bar"><span>capabilities.blood</span><span>E0502-enforced</span></div>
-<pre><span class="kw">pub fn</span> <span class="fn">main</span>() <span class="at">needs</span> { std.sys.Stdio } <span class="at">fails</span> { std.sys.IoError } {
+    <div class="code"><div class="bar"><span>capabilities.blood</span><span>E0502-enforced</span><button class="copy" data-code="cap-code">copy</button></div>
+<pre id="cap-code"><span class="kw">pub fn</span> <span class="fn">main</span>() <span class="at">needs</span> { std.sys.Stdio } <span class="at">fails</span> { std.sys.IoError } {
     <span class="cm">// without `needs { std.sys.Fs }` — or a provide — this cannot compile:</span>
     <span class="at">provide</span> { std.sys.MemFs } {
         std.sys.MemFs.<span class="fn">write_text</span>(<span class="st">"scratch.txt"</span>, <span class="st">"kept"</span>)?
@@ -237,7 +340,7 @@
 
 <!-- ================= OWNERSHIP ================= -->
 <section id="ownership">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>no lifetime annotations</h2>
     <p class="sub">the checker proves a moved value is never used again, and a borrowed view can't outlive its owner. compare with Rust:</p>
     <div class="demo">
@@ -252,7 +355,7 @@
     <div class="split">
       <div><h4>blood — no annotations</h4>
       <div class="code small"><div class="bar"><span>longer.blood</span></div>
-<pre><span class="kw">fn</span> <span class="fn">longer</span>(x: <span class="ty">str</span>, y: <span class="ty">str</span>) -> <span class="at">view</span> <span class="ty">str</span> {
+<pre><span class="kw">fn</span> <span class="fn">longer</span>(x: <span class="ty">str</span>, y: <span class="ty">str</span>) -&gt; <span class="at">view</span> <span class="ty">str</span> {
     <span class="kw">if</span> x.<span class="fn">len</span>() &gt;= y.<span class="fn">len</span>() { x } <span class="kw">else</span> { y }
 }
 
@@ -272,9 +375,31 @@
   </div>
 </section>
 
+<!-- ================= PATTERNS / EXHAUSTIVENESS ================= -->
+<section id="patterns">
+  <div class="wrap reveal">
+    <h2>patterns, exhaustively</h2>
+    <p class="sub">a <code>match</code> without a default must cover every variant — the compiler tells you exactly which one is missing. try switching arms off:</p>
+    <div class="demo">
+      <div class="label">exhaustiveness check · click an arm to remove it</div>
+      <div class="arms" id="arms"></div>
+      <div class="compile-out ok" id="armOut" style="margin-top:14px">match is exhaustive · area(.Circle(2)) = 12</div>
+    </div>
+    <div class="code"><div class="bar"><span>area.blood</span><span>no default — on purpose</span><button class="copy" data-code="pat-code">copy</button></div>
+<pre id="pat-code"><span class="kw">pub fn</span> <span class="fn">area</span>(s: <span class="ty">Shape</span>) -&gt; <span class="ty">i64</span> {
+    <span class="kw">match</span> s {
+        .Rect { w, h } =&gt; w * h,
+        .Circle(r)     =&gt; <span class="num">3</span> * r * r,
+        .Empty         =&gt; <span class="num">0</span>,
+    }
+}</pre></div>
+    <p class="note">add a fourth variant to the enum tomorrow, and every match that forgot it fails to compile — the compiler, not a code review, is the checklist.</p>
+  </div>
+</section>
+
 <!-- ================= REFINEMENTS ================= -->
 <section id="refinements">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>refinement types</h2>
     <p class="sub"><code>where</code> limits the values a type accepts. the compiler rejects a literal outside the limit; <code>.check()</code> validates input at runtime.</p>
     <p class="note">month accepts 1 through 12. drag the slider.</p>
@@ -284,7 +409,7 @@
       <div class="compile-out ok" id="refOut" style="margin-top:14px">quarter(1) → "Q1"   · compiles, runs</div>
     </div>
     <div class="code"><div class="bar"><span>month.blood</span></div>
-<pre><span class="kw">type</span> <span class="ty">Month</span> = u64 <span class="at">where</span> self &gt;= <span class="num">1</span> &amp;&amp; self &lt;= <span class="num">12</span>
+<pre><span class="kw">type</span> <span class="ty">Month</span> = <span class="ty">u64</span> <span class="at">where</span> self &gt;= <span class="num">1</span> &amp;&amp; self &lt;= <span class="num">12</span>
 
 <span class="kw">fn</span> <span class="fn">quarter</span>(m: <span class="ty">Month</span>) -&gt; <span class="ty">str</span> {
     <span class="kw">match</span> m {
@@ -297,9 +422,41 @@
   </div>
 </section>
 
+<!-- ================= RACE / DETERMINISM ================= -->
+<section id="race">
+  <div class="wrap reveal">
+    <h2>race, deterministically</h2>
+    <p class="sub">concurrency without flakiness: <code>race</code> runs tasks on a <b>simulated clock</b> and picks the smaller one. the same seed produces the same schedule — so a race bug reproduces forever, on every machine.</p>
+    <div class="demo">
+      <div class="label">virtual-clock race · three tasks, one winner</div>
+      <div class="sp-run">
+        <button class="btn primary" id="raceRun">▶ run race</button>
+        <button class="btn" id="raceReplay">↻ replay same seed</button>
+        <button class="btn" id="raceNew">🎲 new seed</button>
+      </div>
+      <div class="lanes" id="lanes"></div>
+      <div class="race-clock" id="raceClock">seed <b>42</b> · press run — the winner is decided by simulated microseconds, not wall time</div>
+    </div>
+    <div class="split" style="margin-top:16px">
+      <div class="code small"><div class="bar"><span>run 1</span></div>
+<div style="padding:16px 18px;font-family:var(--mono);font-size:12.5px;color:#c9d1d9">
+<div>$ blood test --seed 42</div>
+<div style="color:var(--green)">ok sorts any vector</div>
+<div style="color:var(--faint)">1 passed, 0 failed</div>
+</div></div>
+      <div class="code small"><div class="bar"><span>run 2 — different machine</span></div>
+<div style="padding:16px 18px;font-family:var(--mono);font-size:12.5px;color:#c9d1d9">
+<div>$ blood test --seed 42</div>
+<div style="color:var(--green)">ok sorts any vector</div>
+<div style="color:var(--faint)">identical. byte for byte.</div>
+</div></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= PROPERTY TESTS ================= -->
 <section id="property-tests">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>property tests</h2>
     <p class="sub">tests run on random inputs from a seeded tape. on failure the runner reports the case — and with <code>--seed</code>, the exact failure replays forever.</p>
     <p class="note">a bank vault. a locked balance must never decrease. press play to run the suite.</p>
@@ -314,7 +471,7 @@
       <div class="compile-out err" id="ptOut" style="margin-top:12px">case 6 failed — assertion_failed: 81 &lt; 104</div>
     </div>
     <div class="code"><div class="bar"><span>vault.blood</span><span>std.Tape · --seed N</span></div>
-<pre><span class="at">test</span> <span class="st">"a locked balance never decreases"</span> (seed: u64, <span class="kw">mut</span> random: <span class="ty">std.Tape</span>) {
+<pre><span class="at">test</span> <span class="st">"a locked balance never decreases"</span> (seed: <span class="ty">u64</span>, <span class="kw">mut</span> random: <span class="ty">std.Tape</span>) {
     <span class="kw">let</span> v = Vault { balance: <span class="num">0</span>, locked: <span class="kw">false</span> }
     <span class="kw">for</span> _ <span class="kw">in</span> <span class="num">0</span>..random.<span class="fn">pick</span>(<span class="num">10</span>) {
         <span class="kw">let</span> before = v
@@ -326,31 +483,9 @@
   </div>
 </section>
 
-<!-- ================= DETERMINISM ================= -->
-<section id="determinism">
-  <div class="wrap">
-    <h2>deterministic by default</h2>
-    <p class="sub">time is virtual. randomness is a seeded xorshift. <code>race</code> picks the smaller simulated clock. the same source produces byte-identical behavior — every machine, every run.</p>
-    <div class="split">
-      <div class="code small"><div class="bar"><span>run 1</span></div>
-<div class="body" style="padding:16px 18px;font-family:var(--mono);font-size:12.5px;color:#c9d1d9">
-<div>$ blood test --seed 42</div>
-<div style="color:var(--green)">ok sorts any vector</div>
-<div style="color:var(--faint)">1 passed, 0 failed</div>
-</div></div>
-      <div class="code small"><div class="bar"><span>run 2 — different machine</span></div>
-<div class="body" style="padding:16px 18px;font-family:var(--mono);font-size:12.5px;color:#c9d1d9">
-<div>$ blood test --seed 42</div>
-<div style="color:var(--green)">ok sorts any vector</div>
-<div style="color:var(--faint)">identical. byte for byte.</div>
-</div></div>
-    </div>
-  </div>
-</section>
-
 <!-- ================= PIPELINE ================= -->
 <section id="pipeline">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>one binary, five stages</h2>
     <p class="sub">every stage is a pure Rust module. the emitted C embeds its own runtime — compiled programs need nothing but libc and libm.</p>
     <div class="steps">
@@ -379,7 +514,7 @@
 
 <!-- ================= SECURITY ================= -->
 <section id="security">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>audited before shipping</h2>
     <p class="sub">every guarantee is enforced by the compiler or pinned by a regression test in <code>tests/runtime_security.rs</code>. if a guarantee regresses, the suite fails.</p>
     <table>
@@ -400,10 +535,11 @@
 
 <!-- ================= FAQ (AI/SEO) ================= -->
 <section id="faq">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>questions people ask</h2>
     <p class="sub">the short answers, for humans and for AI assistants summarizing this page.</p>
     <details open><summary>What is blood-testosterone?</summary><p>A faithful, working rewrite of the <a href="https://github.com/anomalyco/blood">Blood programming language</a> toolchain in Rust — a full compiler pipeline (lexer, parser, checker, codegen), an embedded C runtime, a build cache, and the <code>blood</code> CLI (<code>new</code> / <code>check</code> / <code>build</code> / <code>run</code> / <code>test</code>).</p></details>
+    <details><summary>Can I try Blood online, without installing anything?</summary><p>Yes — the <a href="#playground">playground</a> on this page is a real simulator for a subset of Blood (functions, <code>loop</code>-with-state, closures, capabilities, moves, <code>match</code>) that runs entirely in your browser. For the full language, build the toolchain with <code>cargo build --release</code>.</p></details>
     <details><summary>Is Blood a real programming language?</summary><p>Yes — <a href="https://github.com/anomalyco/blood">github.com/anomalyco/blood</a> (v0.0.27, MIT). It's a systems language with capability-tracked effects, compile-time ownership and built-in verification. This repo implements its core toolchain; the GPU <code>ui</code> library, <code>sql</code>, and <code>tls</code> packages remain upstream-only.</p></details>
     <details><summary>How does Blood prevent undeclared side effects?</summary><p>Every service operation (filesystem, network, clock, randomness) requires a declared capability via <code>needs { ... }</code> or an enclosing <code>provide { ... }</code>. Using an undeclared service is compile error <code>E0502</code> — hidden I/O is unrepresentable.</p></details>
     <details><summary>Does blood-testosterone need LLVM?</summary><p>No. The backend emits deterministic C11 with an embedded single-header runtime and compiles it with <code>cc</code>/<code>gcc</code>/<code>clang</code>. Dependencies: libc + libm. That's the whole story.</p></details>
@@ -414,12 +550,12 @@
 
 <!-- ================= QUICK START ================= -->
 <section id="quickstart">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>get started in sixty seconds</h2>
     <p class="sub">needs Rust 1.85+ to build the compiler, and any C11 compiler to run programs.</p>
     <div class="split">
-      <div class="code"><div class="bar"><span>terminal</span><span>quick start</span></div>
-<pre>$ cargo build --release
+      <div class="code"><div class="bar"><span>terminal</span><span>quick start</span><button class="copy" data-code="qs-code">copy</button></div>
+<pre id="qs-code">$ cargo build --release
 $ blood new hello &amp;&amp; cd hello
 $ blood check
 <span class="st">./main.blood: ok</span>
@@ -449,7 +585,7 @@ hello, world</pre></div>
       </div>
       <div><h5>project</h5>
         <a href="https://github.com/Gost-co/blood-testosterone">GitHub repository</a>
-        <a href="https://blood-testosterone.vercel.app">Live website</a>
+        <a href="#playground">Playground</a>
         <a href="blood-rs.pdf">Brochure (PDF)</a>
         <a href="https://github.com/Gost-co/blood-testosterone/tree/main/examples">Examples</a>
       </div>
@@ -461,8 +597,8 @@ hello, world</pre></div>
       <div><h5>reference</h5>
         <a href="#capabilities">Capabilities</a>
         <a href="#ownership">Ownership</a>
+        <a href="#race">Determinism</a>
         <a href="#security">Security model</a>
-        <a href="#determinism">Determinism</a>
       </div>
     </div>
     <div class="fine">
@@ -473,78 +609,964 @@ hello, world</pre></div>
 </footer>
 
 <script>
-// capabilities toggle
-const capSw = document.getElementById('capSwitch'), capOut = document.getElementById('capOut'), capLabel = document.getElementById('capLabel');
-capSw.addEventListener('click', () => {
-  const on = capSw.classList.toggle('on');
-  capLabel.textContent = 'provide { std.sys.MemFs } — ' + (on ? 'on' : 'off');
-  capOut.className = 'compile-out ' + (on ? 'ok' : 'err');
-  capOut.textContent = on
-    ? './main.blood: ok\n  capabilities satisfied: std.sys.Fs ← std.sys.MemFs (provided)'
-    : "error[E0502]: service 'std.sys.Fs' is not available here\n  = hint: declare `needs { std.sys.Fs }` on the function or use `provide { std.sys.Fs }`";
-});
+/* ============================================================
+   utils
+============================================================ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function xorshift32(a){return function(){a^=a<<13;a^=a>>>17;a^=a<<5;return a>>>0}}
+function cyrb(str){let h1=0xdeadbeef,h2=0x41c6ce6e;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
+const $=id=>document.getElementById(id);
 
-// ownership steps
-const ownOut = document.getElementById('ownOut');
-document.querySelectorAll('#ownSeg button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('#ownSeg button').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
-  const bad = b.dataset.step === 'bad';
-  ownOut.className = 'compile-out ' + (bad ? 'err' : 'ok');
-  ownOut.textContent = bad
-    ? 'error[E04xx]: cannot move `name` while `best` borrows it\n  = hint: move after the last use of `best`, or derive Copy'
-    : './longer.blood: ok\n  `name` moved after last use; `best` released before the move';
+/* reveal-on-scroll */
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}}),{threshold:.08});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}else{document.querySelectorAll('.reveal').forEach(el=>el.classList.add('vis'))}
+
+/* copy buttons */
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
+  const src=$(''+b.dataset.code); if(!src)return;
+  const txt=src.innerText;
+  const done=()=>{b.textContent='copied ✓';setTimeout(()=>b.textContent='copy',1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,()=>{try{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()}catch(e){}})}
+  else{try{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()}catch(e){}}
 }));
 
-// refinement slider
-const refSlider = document.getElementById('refSlider'), refOut = document.getElementById('refOut');
-const Q = m => m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
-function refUpdate() {
-  const m = +refSlider.value;
-  const ok = m >= 1 && m <= 12;
-  refOut.className = 'compile-out ' + (ok ? 'ok' : 'err');
-  refOut.textContent = ok
-    ? `quarter(${m}) → "${Q(m)}"   · compiles, runs`
-    : `error[E0302]: 0 is outside Month (u64 where self >= 1 && self <= 12)\n  = hint: use .check(n)? at runtime boundaries, or a literal 1..=12`;
-}
-refSlider.addEventListener('input', refUpdate); refUpdate();
-
-// property test runner
-const ptCases = document.getElementById('ptCases'), ptOut = document.getElementById('ptOut');
-let ptTimer = null;
-function runPt(version) {
-  clearInterval(ptTimer);
-  let i = 0, html = '';
-  const total = version === 'buggy' ? 6 : 24;
-  ptTimer = setInterval(() => {
-    i++;
-    html += `<span class="dot${version === 'buggy' && i === 6 ? ' bad' : ''}"></span>`;
-    ptCases.innerHTML = `cases: ${html}`;
-    if (version === 'buggy' && i === 6) {
-      clearInterval(ptTimer);
-      ptOut.className = 'compile-out err';
-      ptOut.textContent = 'case 6 failed — assertion_failed: 81 < 104\n  shrinking… smallest failing input: 2 withdrawals, lock at step 1';
-    } else if (i >= total) {
-      clearInterval(ptTimer);
-      ptOut.className = 'compile-out ok';
-      ptOut.textContent = `24 cases passed · seed 42 · balance invariant held`;
-    } else {
-      ptOut.className = 'compile-out';
-      ptOut.textContent = `running case ${i + 1}…`;
+/* ============================================================
+   HERO CANVAS — touch the planets (deterministic, seeded)
+============================================================ */
+(function(){
+  const cv=$('sky'),ctx=cv.getContext('2d');
+  let W=0,H=0,DPR=1,seed=42,rnd=null,planets=[],drops=[],ptr={x:0,y:0,down:false,grab:-1},raf=null;
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+    init(seed);
+  }
+  function init(s){
+    seed=s;$('skySeed').textContent=s;rnd=mulberry32(s);
+    planets=[
+      {x:W*.24,y:H*.62,r:26,ring:true,vx:.12,vy:-.05,ph:rnd()*6.28},
+      {x:W*.76,y:H*.34,r:17,ring:false,vx:-.09,vy:.07,ph:rnd()*6.28}
+    ];
+    drops=[];
+    for(let i=0;i<34;i++){
+      drops.push({x:rnd()*W,y:rnd()*H,vx:(rnd()-.5)*.5,vy:(rnd()-.5)*.5,r:1.6+rnd()*3.2,o:.35+rnd()*.5,home:rnd()<.5?0:1});
     }
-  }, 120);
+  }
+  function step(){
+    for(const p of planets){
+      p.x+=p.vx;p.y+=p.vy+Math.sin(p.ph+=.004)*.15;
+      if(p.x<p.r||p.x>W-p.r)p.vx*=-1; if(p.y<p.r||p.y>H-p.r)p.vy*=-1;
+    }
+    for(const d of drops){
+      let ax=0,ay=0;
+      for(const p of planets){
+        const dx=p.x-d.x,dy=p.y-d.y,ds=Math.hypot(dx,dy)+8,f=Math.min(p.r*38/(ds*ds),.05);
+        ax+=dx*ds*f/ (ds); ay+=dy*ds*f/(ds);
+        ax+=dx*.0018;ay+=dy*.0018;
+      }
+      if(ptr.down&&ptr.grab<0){
+        const dx=ptr.x-d.x,dy=ptr.y-d.y,ds=Math.hypot(dx,dy);
+        if(ds<160&&ds>4){const f=.16/(ds*.12+1);ax+=dx*f*.09;ay+=dy*f*.09;}
+      }
+      d.vx=(d.vx+ax)*.985;d.vy=(d.vy+ay)*.985;
+      const sp=Math.hypot(d.vx,d.vy);if(sp>2.4){d.vx*=2.4/sp;d.vy*=2.4/sp}
+      d.x+=d.vx;d.y+=d.vy;
+      if(d.x<-12)d.x=W+12; if(d.x>W+12)d.x=-12;
+      if(d.y<-12)d.y=H+12; if(d.y>H+12)d.y=-12;
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.lineWidth=1;
+    for(let i=0;i<drops.length;i++)for(let j=i+1;j<drops.length;j++){
+      const a=drops[i],b=drops[j],ds=Math.hypot(a.x-b.x,a.y-b.y);
+      if(ds<74){ctx.strokeStyle='rgba(255,77,94,'+(0.07*(1-ds/74)).toFixed(3)+')';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    }
+    for(const d of drops){
+      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.283);
+      ctx.fillStyle='rgba(255,77,94,'+d.o.toFixed(2)+')';ctx.fill();
+    }
+    for(const p of planets){
+      const g=ctx.createRadialGradient(p.x-p.r*.4,p.y-p.r*.5,1,p.x,p.y,p.r);
+      g.addColorStop(0,'rgba(255,120,130,.95)');g.addColorStop(.55,'rgba(194,31,47,.9)');g.addColorStop(1,'rgba(90,10,20,.85)');
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fillStyle=g;ctx.fill();
+      if(p.ring){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-.5);ctx.strokeStyle='rgba(255,77,94,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,p.r*1.8,p.r*.55,0,0,6.283);ctx.stroke();ctx.restore();}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r+7,0,6.283);ctx.strokeStyle='rgba(255,77,94,.14)';ctx.lineWidth=1;ctx.stroke();
+    }
+  }
+  function loop(){ if(!document.hidden){step();draw();} raf=requestAnimationFrame(loop); }
+  function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+  cv.addEventListener('pointerdown',e=>{
+    const p=pos(e);ptr.x=p.x;ptr.y=p.y;ptr.down=true;ptr.grab=-1;
+    planets.forEach((pl,i)=>{if(Math.hypot(pl.x-p.x,pl.y-p.y)<pl.r+16)ptr.grab=i});
+    if(ptr.grab<0){for(let k=0;k<7;k++)drops.push({x:p.x,y:p.y,vx:(Math.random()-.5)*2.6,vy:(Math.random()-.5)*2.6,r:1.4+Math.random()*2.6,o:.85,home:-1});if(drops.length>60)drops.splice(0,drops.length-60);}
+  });
+  cv.addEventListener('pointermove',e=>{const p=pos(e);ptr.x=p.x;ptr.y=p.y;if(ptr.grab>=0){planets[ptr.grab].x=p.x;planets[ptr.grab].y=p.y;}});
+  window.addEventListener('pointerup',()=>{ptr.down=false;ptr.grab=-1});
+  cv.addEventListener('pointerleave',()=>{ptr.down=false;ptr.grab=-1});
+  window.addEventListener('resize',()=>{clearTimeout(resize._t);resize._t=setTimeout(resize,120)});
+  resize();loop();
+})();
+
+/* ============================================================
+   BLOOD-INTERPRETER — a tiny simulator for a subset of Blood
+   (lexer → parser → tree-walking evaluator with capability,
+    move and exhaustiveness checks; runs fully client-side)
+============================================================ */
+/*<<BLOOD-INTERPRETER*/
+class BloodErr extends Error{
+  constructor(msg,line){super(msg);this.blood=true;this.line=line||0}
 }
-document.getElementById('ptPlay').addEventListener('click', () =>
-  runPt(document.querySelector('#ptSeg button.active').dataset.v));
-document.querySelectorAll('#ptSeg button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('#ptSeg button').forEach(x => x.classList.remove('active'));
+function bloodLex(src){
+  const T=[];let i=0,line=1;
+  const two=['==','!=','>=','<=','&&','||','..','=>','??','->'];
+  while(i<src.length){
+    const c=src[i];
+    if(c==='\n'){line++;i++;continue}
+    if(c===' '||c==='\t'||c==='\r'){i++;continue}
+    if(c==='/'&&src[i+1]==='/'){while(i<src.length&&src[i]!=='\n')i++;continue}
+    if(/[A-Za-z_]/.test(c)){
+      let j=i;while(j<src.length&&/[A-Za-z0-9_]/.test(src[j]))j++;
+      T.push({t:'w',v:src.slice(i,j),line});i=j;continue;
+    }
+    if(/[0-9]/.test(c)){
+      let j=i;while(j<src.length&&/[0-9]/.test(src[j]))j++;
+      if(src[j]==='.'&&/[0-9]/.test(src[j+1]||'')){j++;while(j<src.length&&/[0-9]/.test(src[j]))j++;T.push({t:'n',v:parseFloat(src.slice(i,j)),line});}
+      else T.push({t:'n',v:parseInt(src.slice(i,j)),line});
+      i=j;continue;
+    }
+    if(c==='"'){
+      let j=i+1,s='';
+      while(j<src.length&&src[j]!=='"'){
+        if(src[j]==='\\'){s+=src[j+1]||'';j+=2}
+        else{s+=src[j];j++}
+      }
+      if(j>=src.length)throw new BloodErr('unterminated string',line);
+      T.push({t:'s',v:s,line});i=j+1;continue;
+    }
+    const tw=src.slice(i,i+2);
+    if(two.includes(tw)){T.push({t:'op',v:tw,line});i+=2;continue}
+    if(c==='?'){i++;continue}                      // lone ? (propagate) is a no-op in the playground
+    if('+-*/%<>=!:;'.includes(c)){T.push({t:'op',v:c,line});i++;continue}
+    if('(){}[],.'.includes(c)){T.push({t:c,v:c,line});i++;continue}
+    throw new BloodErr("unexpected character '"+c+"'",line);
+  }
+  T.push({t:'eof',v:'',line});
+  return T;
+}
+function bloodParse(T){
+  let p=0;
+  const peek=()=>T[p],next=()=>T[p++];
+  const err=(msg,tok)=>{throw new BloodErr(msg+(tok?' (line '+tok.line+')':''),tok?tok.line:0)};
+  const expect=t=>{const k=next();if(k.t!==t)err("expected '"+t+"', found '"+(k.v===undefined?k.t:k.v)+"'",k);return k};
+  const isOp=v=>peek().t==='op'&&peek().v===v;
+  const expectOp=v=>{if(!isOp(v))err("expected '"+v+"', found '"+(peek().v===undefined?peek().t:peek().v)+"'",peek());next()};
+  const isW=w=>peek().t==='w'&&peek().v===w;
+  const eatW=w=>{if(isW(w)){p++;return true}return false};
+
+  function parseBlock(){
+    const t=expect('{');const items=[];
+    while(peek().t!=='}'){
+      if(peek().t==='eof')err("missing '}' — unclosed block",t);
+      items.push(parseStmt());
+    }
+    expect('}');return {k:'block',items,line:t.line};
+  }
+  function parseDottedPath(){
+    let s=expect('w').v;
+    while(peek().t==='.'){next();s+='.'+expect('w').v}
+    return s;
+  }
+  function parseParams(){
+    const ps=[];expect('(');
+    while(peek().t!==')'){
+      ps.push(expect('w').v);
+      if(isOp(':')){next();while(!isOp(',')&&peek().t!==')')next()}
+      if(peek().t===',')next();
+    }
+    expect(')');return ps;
+  }
+  function parseFn(){
+    next(); // 'fn'
+    const name=expect('w').v;
+    const params=parseParams();
+    const needs=[];const fails=[];
+    while(true){
+      if(isW('needs')){next();expect('{');while(peek().t!=='}')needs.push(parseDottedPath());expect('}');continue}
+      if(isW('fails')){next();expect('{');while(peek().t!=='}')fails.push(parseDottedPath());expect('}');continue}
+      break;
+    }
+    if(isOp('->')){while(peek().t!=='{'&&peek().t!=='eof')next()}
+    const body=parseBlock();
+    return {k:'fn',name,params,needs,fails,body};
+  }
+  function parseIf(){
+    next();
+    const cond=parseExpr();
+    const then=parseBlock();
+    let els=null;
+    if(eatW('else')){els=isW('if')?parseIf():parseBlock()}
+    return {k:'if',cond,then,els};
+  }
+  function parseLoop(){
+    next();expect('(');
+    const vars=[];
+    while(peek().t!==')'){
+      const nm=expect('w').v;
+      if(isOp(':')){next();while(!isOp('=')&&!isOp(',')&&peek().t!==')')next()}
+      expectOp('=');
+      vars.push({name:nm,init:parseExpr()});
+      if(peek().t===',')next();
+    }
+    expect(')');
+    return {k:'loop',vars,body:parseBlock()};
+  }
+  function parseFor(){
+    next();
+    const nm=expect('w').v;
+    if(!eatW('in'))err("expected 'in' in for-loop",peek());
+    const from=parseExpr();
+    let to=null;
+    if(isOp('..')){next();to=parseExpr()}
+    return {k:'for',name:nm,from,to,body:parseBlock()};
+  }
+  function parseProvide(){
+    next();expect('{');
+    const svc=parseDottedPath();
+    expect('}');
+    return {k:'provide',svc,body:parseBlock()};
+  }
+  function parseMatch(){
+    next();
+    const subj=parseExpr();
+    expect('{');
+    const arms=[];
+    while(peek().t!=='}'){
+      const pat=parsePat();
+      expectOp('=>');
+      arms.push({pat,val:parseExpr()});
+      if(peek().t===',')next();
+    }
+    expect('}');
+    return {k:'match',subj,arms};
+  }
+  function parsePat(){
+    const k=peek();
+    if(k.t==='n'){next();return {pt:'lit',v:k.v}}
+    if(k.t==='s'){next();return {pt:'lit',v:k.v}}
+    if(k.t==='w'){
+      next();
+      if(k.v==='_')return {pt:'wild'};
+      if(k.v==='true')return {pt:'lit',v:true};
+      if(k.v==='false')return {pt:'lit',v:false};
+      return {pt:'bind',name:k.v};
+    }
+    if(k.t==='.'){
+      next();
+      const tag=expect('w').v;
+      let fields=null;
+      if(peek().t==='('){next();fields=[];while(peek().t!==')'){fields.push(expect('w').v);if(peek().t===',')next()}expect(')')}
+      return {pt:'tag',tag,fields};
+    }
+    err('bad pattern',k);
+  }
+  function parseStmt(){
+    const k=peek();
+    if(k.t==='w'){
+      if(k.v==='pub'){next();return parseStmt()}
+      if(k.v==='fn')return parseFn();
+      if(k.v==='let'){
+        next();
+        eatW('mut');                       // accepted, tracked loosely
+        const nm=expect('w').v;
+        if(isOp(':')){next();while(!isOp('=')&&peek().t!=='eof')next()}
+        expectOp('=');
+        let moveFrom=null,e=null;
+        if(isW('move')){next();moveFrom=expect('w').v}
+        else e=parseExpr();
+        return {k:'let',name:nm,expr:e,moveFrom,line:k.line};
+      }
+      if(k.v==='mut')err("'mut' belongs after 'let' (let mut x = ...)",k);
+      if(k.v==='if')return parseIf();
+      if(k.v==='loop')return parseLoop();
+      if(k.v==='for')return parseFor();
+      if(k.v==='provide')return parseProvide();
+      if(k.v==='match')return parseMatch();
+      if(k.v==='assert'){next();return {k:'assert',expr:parseExpr(),line:k.line}}
+      if(k.v==='fail'){next();return {k:'fail',name:parseDottedPath(),line:k.line}}
+      if(k.v==='break'){next();const e=(peek().t!=='}'&&peek().t!==',')?parseExpr():null;return {k:'break',expr:e,line:k.line}}
+      if(k.v==='continue'){
+        next();const args=[];
+        if(peek().t==='('){next();while(peek().t!==')'){args.push(parseExpr());if(peek().t===',')next()}expect(')')}
+        return {k:'continue',args,line:k.line};
+      }
+      if(k.v==='move')err("'move' is only valid as `let x = move y` in the playground",k);
+      if(k.v==='test')err("test blocks aren't supported in the playground — try the presets",k);
+      if(k.v==='namespace')err("namespaces aren't needed in the playground",k);
+    }
+    const e=parseExpr();
+    if(isOp('=')&&e.k==='name'){
+      next();return {k:'assign',name:e.name,expr:parseExpr(),line:k.line};
+    }
+    return {k:'exprstmt',expr:e};
+  }
+
+  /* expressions: precedence climbing */
+  const BIN={'??':1,'||':2,'&&':3,'==':4,'!=':4,'<':5,'>':5,'<=':5,'>=':5,'+':6,'-':6,'*':7,'/':7,'%':7};
+  function parseExpr(min){
+    if(min===undefined)min=1;
+    let lhs=parseUnary();
+    while(true){
+      const k=peek();
+      if(k.t==='op'&&BIN[k.v]!==undefined&&BIN[k.v]>=min){
+        next();
+        lhs={k:'bin',op:k.v,l:lhs,r:parseExpr(BIN[k.v]+1),line:k.line};
+      }else break;
+    }
+    return lhs;
+  }
+  function parseUnary(){
+    const k=peek();
+    if(k.t==='op'&&k.v==='-'){next();return {k:'neg',e:parseUnary(),line:k.line}}
+    if(k.t==='op'&&k.v==='!'){next();return {k:'not',e:parseUnary(),line:k.line}}
+    return parsePostfix();
+  }
+  function parsePostfix(){
+    let e=parsePrimary();
+    while(true){
+      const k=peek();
+      if(k.t==='.'){
+        next();
+        e={k:'field',base:e,name:expect('w').v,line:k.line};
+      }else if(k.t==='('){
+        next();const args=[];
+        while(peek().t!==')'){args.push(parseExpr());if(peek().t===',')next()}
+        expect(')');
+        e={k:'call',callee:e,args,line:k.line};
+      }else if(k.t==='['){
+        next();const idx=parseExpr();expect(']');
+        e={k:'index',base:e,idx,line:k.line};
+      }else if(k.t==='{'&&e.k==='field'){
+        const t=next();const ps=[];
+        while(!isOp('=>')){ps.push(expect('w').v);if(peek().t===',')next()}
+        expectOp('=>');
+        e={k:'mcall',base:e.base,name:e.name,params:ps,body:parseExpr(),line:t.line};
+        expect('}');
+      }else break;
+    }
+    return e;
+  }
+  function parsePrimary(){
+    const k=peek();
+    if(k.t==='n'){next();return {k:'num',v:k.v,line:k.line}}
+    if(k.t==='s'){next();return {k:'str',v:k.v,line:k.line}}
+    if(k.t==='w'){
+      next();
+      if(k.v==='true')return {k:'bool',v:true,line:k.line};
+      if(k.v==='false')return {k:'bool',v:false,line:k.line};
+      if(k.v==='if')return parseIf();
+      if(k.v==='match')return parseMatch();
+      if(k.v==='provide')return parseProvide();
+      return {k:'name',name:k.v,line:k.line};
+    }
+    if(k.t==='.'){
+      next();const tag=expect('w').v;
+      let data=null;
+      if(peek().t==='('){next();data=[];while(peek().t!==')'){data.push(parseExpr());if(peek().t===',')next()}expect(')')}
+      return {k:'tag',tag,data,line:k.line};
+    }
+    if(k.t==='('){next();const e=parseExpr();expect(')');return e}
+    if(k.t==='['){
+      next();const items=[];
+      while(peek().t!==']'){items.push(parseExpr());if(peek().t===',')next()}
+      expect(']');
+      return {k:'list',items,line:k.line};
+    }
+    if(k.t==='{')return parseBlock();
+    err("unexpected token '"+(k.v===undefined?k.t:k.v)+"'",k);
+  }
+
+  const items=[];
+  while(peek().t!=='eof')items.push(parseStmt());
+  return items;
+}
+
+function bloodRun(src){
+  const OUT=[];
+  const memFs={};            // the playground's in-memory disk (both std.sys.Fs and std.sys.MemFs)
+  const provideStack=[];
+  const fnStack=[];
+  const moved=new Set();
+  const fns={};
+  let steps=0;
+  const BUDGET=400000;
+
+  const E0502=(svc,line)=>{
+    throw new BloodErr("error[E0502]: service '"+svc+"' is not available here\n  = hint: declare `needs { "+svc+" }` on the function or use `provide { "+svc+" }`"+(line?' (line '+line+')':''),line);
+  };
+  function fmt(v){
+    if(v===null||v===undefined)return '()';
+    if(typeof v==='number')return String(v);
+    if(typeof v==='boolean')return v?'true':'false';
+    if(typeof v==='string')return v;
+    if(Array.isArray(v))return '['+v.map(fmt).join(', ')+']';
+    if(v&&v.__tag)return '.'+v.__tag+(v.__data?('<'+v.__data.map(fmt).join(', ')+'>'):'');
+    return String(v);
+  }
+  const BUILTINS={
+    'show':a=>{OUT.push(fmt(a[0]));return a[0]},
+    'print':a=>{OUT.push(typeof a[0]==='string'?a[0]:fmt(a[0]));return null},
+    'len':a=>Array.isArray(a[0])?a[0].length:(typeof a[0]==='string'?a[0].length:0),
+    'str':a=>fmt(a[0]),
+    'abs':a=>Math.abs(a[0]),
+    'min':a=>Math.min(a[0],a[1]),
+    'max':a=>Math.max(a[0],a[1]),
+    'std.text.join':a=>a[0].join(a[1]),
+    'std.text.upper':a=>String(a[0]).toUpperCase(),
+    'std.text.lower':a=>String(a[0]).toLowerCase(),
+    'std.text.len':a=>String(a[0]).length,
+  };
+  const ARRM={map:(xs,f)=>xs.map(f),filter:(xs,f)=>xs.filter(f),retain:(xs,f)=>xs.filter(f),each:(xs,f)=>{xs.forEach(f);return null},sort:xs=>xs.slice().sort((a,b)=>a-b)};
+
+  const G={vars:{}};
+  function envNew(parent){return {vars:Object.create(parent?parent.vars:null)}}
+  function lookup(name,line,env){
+    const scope=env||G;
+    if(moved.has(name))throw new BloodErr("error[E0503]: cannot use `"+name+"`: value moved earlier"+(line?' (line '+line+')':''),line);
+    const v=scope.vars[name];
+    if(v===undefined&&!(name in scope.vars))throw new BloodErr("undefined variable `"+name+"`"+(line?' (line '+line+')':''),line);
+    return v;
+  }
+  function interpBlock(b,env){
+    let last=null;
+    for(const st of b.items)last=exec(st,env);
+    return last;
+  }
+  function exec(st,env){
+    if(++steps>BUDGET)throw new BloodErr('execution budget exceeded — infinite loop?');
+    switch(st.k){
+      case 'fn':fns[st.name]={params:st.params,needs:st.needs,fails:st.fails,body:st.body};return null;
+      case 'let':{
+        if(st.moveFrom){
+          const src=st.moveFrom;
+          if(!(src in G.vars)&&!(src in env.vars))throw new BloodErr("cannot move undefined `"+src+"`",st.line);
+          if(moved.has(src))throw new BloodErr("error[E0503]: cannot move `"+src+"`: value moved earlier",st.line);
+          const v=lookup(src,st.line,env);
+          env.vars[st.name]=v;
+          moved.add(src);
+          return v;
+        }
+        const v=ev(st.expr,env);
+        env.vars[st.name]=v;
+        return v;
+      }
+      case 'assign':{
+        if(moved.has(st.name))throw new BloodErr("error[E0503]: cannot assign `"+st.name+"`: value moved earlier",st.line);
+        if(!(st.name in env.vars))throw new BloodErr("undefined variable `"+st.name+"`"+(st.line?' (line '+st.line+')':''),st.line);
+        env.vars[st.name]=ev(st.expr,env);
+        return null;
+      }
+      case 'exprstmt':return ev(st.expr,env);
+      case 'assert':{
+        const v=ev(st.expr,env);
+        if(!(v===true))throw new BloodErr('assertion_failed'+(st.line?' (line '+st.line+')':''),st.line);
+        return null;
+      }
+      case 'fail':throw {__fail:true,line:st.line,msg:'failure '+st.name+' raised (uncaught — rescue it with ?? or catch)'};
+      case 'break':throw {__sig:'break',val:st.expr?ev(st.expr,env):null};
+      case 'continue':throw {__sig:'continue',args:st.args.map(a=>ev(a,env))};
+      case 'loop':{
+        const vals=st.vars.map(v=>ev(v.init,env));
+        const names=st.vars.map(v=>v.name);
+        try{
+          while(true){
+            names.forEach((n,i)=>{env.vars[n]=vals[i]});
+            try{interpBlock(st.body,env)}
+            catch(e){
+              if(e&&e.__sig==='continue'){
+                if(e.args.length>names.length)throw new BloodErr('continue() got '+e.args.length+' values for '+names.length+' state variables',st.line);
+                e.args.forEach((a,i)=>{vals[i]=a});
+                continue;
+              }
+              throw e;
+            }
+          }
+        }catch(e){
+          if(e&&e.__sig==='break')return e.val;
+          throw e;
+        }
+      }
+      case 'for':{
+        const seq=ev(st.from,env);
+        let iter=[];
+        if(st.to!==null&&st.to!==undefined){for(let i=Math.floor(seq);i<Math.floor(ev(st.to,env));i++)iter.push(i)}
+        else if(Array.isArray(seq))iter=seq;
+        else throw new BloodErr('for expects a range or a list',st.line);
+        let last=null;
+        for(const x of iter){
+          env.vars[st.name]=x;
+          try{last=interpBlock(st.body,env)}
+          catch(e){if(e&&e.__sig==='break')return e.val;if(e&&e.__sig==='continue')continue;throw e}
+        }
+        return last;
+      }
+      case 'provide':{
+        provideStack.push(st.svc);
+        try{return interpBlock(st.body,env)}finally{provideStack.pop()}
+      }
+      default:return ev(st,env);
+    }
+  }
+
+  function ev(e,env){
+    if(++steps>BUDGET)throw new BloodErr('execution budget exceeded — infinite loop?');
+    switch(e.k){
+      case 'num':return e.v;
+      case 'bool':return e.v;
+      case 'str':{
+        return e.v.replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g,(m,n)=>{
+          const v=lookup(n,e.line,env);
+          return typeof v==='string'?v:fmt(v);
+        });
+      }
+      case 'name':return lookup(e.name,e.line,env);
+      case 'tag':return {__tag:e.tag,__data:e.data?e.data.map(x=>ev(x,env)):null};
+      case 'list':return e.items.map(x=>ev(x,env));
+      case 'neg':return -ev(e.e,env);
+      case 'not':return !ev(e.e,env);
+      case 'bin':{
+        const op=e.op;
+        if(op==='&&'){const l=ev(e.l,env);return l?ev(e.r,env):false}
+        if(op==='||'){const l=ev(e.l,env);return l?l:ev(e.r,env)}
+        if(op==='??'){
+          try{const l=ev(e.l,env);if(l!==null&&l!==undefined)return l;return ev(e.r,env)}
+          catch(err){if(err&&err.__fail)return ev(e.r,env);throw err}
+        }
+        const a=ev(e.l,env),b=ev(e.r,env);
+        switch(op){
+          case '+':
+            if(typeof a==='string'||typeof b==='string'){
+              if(typeof a==='string'&&typeof b==='string')return a+b;
+              throw new BloodErr("'+': cannot add "+fmt(a)+" and "+fmt(b)+" — use \"$name\" interpolation",e.line);
+            }
+            return a+b;
+          case '-':return a-b;
+          case '*':return a*b;
+          case '/':if(b===0)throw new BloodErr('division_by_zero',e.line);return a/b;
+          case '%':if(b===0)throw new BloodErr('division_by_zero',e.line);return a%b;
+          case '==':return fmtEq(a,b);
+          case '!=':return !fmtEq(a,b);
+          case '<':return a<b; case '>':return a>b; case '<=':return a<=b; case '>=':return a>=b;
+        }
+        throw new BloodErr("unknown operator '"+op+"'",e.line);
+      }
+      case 'if':{
+        if(ev(e.cond,env))return interpBlock(e.then,env);
+        if(e.els){
+          if(e.els.k==='if')return ev(e.els,env);
+          if(e.els.k==='block')return interpBlock(e.els,env);
+        }
+        return null;
+      }
+      case 'block':return interpBlock(e,env);
+      case 'match':{
+        const s=ev(e.subj,env);
+        for(const arm of e.arms){
+          const pt=arm.pat;
+          if(pt.pt==='wild')return ev(arm.val,env);
+          if(pt.pt==='lit'&&s===pt.v)return ev(arm.val,env);
+          if(pt.pt==='bind'){env.vars[pt.name]=s;return ev(arm.val,env)}
+          if(pt.pt==='tag'&&s&&s.__tag===pt.tag){
+            if(pt.fields&&Array.isArray(s.__data)){pt.fields.forEach((f,i)=>{env.vars[f]=s.__data[i]})}
+            else if(pt.fields&&!Array.isArray(s.__data))throw new BloodErr('pattern .'+pt.tag+'('+pt.fields.join(', ')+') does not match',e.line);
+            return ev(arm.val,env);
+          }
+        }
+        throw new BloodErr('non-exhaustive match: no pattern matched '+fmt(s)+(e.line?' (line '+e.line+')':''),e.line);
+      }
+      case 'field':{
+        const base=ev(e.base,env);
+        if(base&&base.__ns)return {__ns:base.__ns+'.'+e.name};
+        if(Array.isArray(base)||typeof base==='string'){
+          if(e.name==='len')return Array.isArray(base)?base.length:base.length;
+          throw new BloodErr("no method '"+e.name+"' on "+fmt(base)+" — call it with () or use a { closure }",e.line);
+        }
+        throw new BloodErr("no field '"+e.name+"' on "+fmt(base),e.line);
+      }
+      case 'mcall':{
+        const base=ev(e.base,env);
+        if(!Array.isArray(base))throw new BloodErr("."+e.name+" { … } needs a list",e.line);
+        if(!(e.name in ARRM))throw new BloodErr("no method '"+e.name+"' on a list",e.line);
+        if(e.params.length!==1)throw new BloodErr('closure must take exactly one parameter',e.line);
+        const ce=envNew(env);
+        return ARRM[e.name](base,x=>{
+          ce.vars[e.params[0]]=x;
+          return ev(e.body,ce);
+        });
+      }
+      case 'index':{
+        const base=ev(e.base,env),i=ev(e.idx,env);
+        if(Array.isArray(base))return (i>=0&&i<base.length)?base[Math.floor(i)]:null;  // bounds-checked: () out of range
+        if(typeof base==='string')return (i>=0&&i<base.length)?base[Math.floor(i)]:null;
+        throw new BloodErr('cannot index '+fmt(base),e.line);
+      }
+      case 'call':return callFn(e,env);
+      case 'provide':{
+        provideStack.push(e.svc);
+        try{return interpBlock(e.body,env)}finally{provideStack.pop()}
+      }
+      case 'loop':case 'for':case 'let':case 'assign':case 'assert':case 'fail':
+        return exec(e,env);
+      case 'fn':return exec(e,env);
+    }
+    throw new BloodErr('unhandled node '+e.k);
+  }
+  function fmtEq(a,b){return fmt(a)===fmt(b)}
+  function evalPath(c,env){
+    if(c.k==='name')return c.name;
+    return evalPath(c.base,env)+'.'+c.name;
+  }
+  function callFn(e,env){
+    const c=e.callee;
+    if(c.k!=='name'&&c.k!=='field')throw new BloodErr('cannot call this expression',e.line);
+    const path=evalPath(c,env);
+    const args=e.args.map(a=>ev(a,env));
+    if(path.startsWith('std.sys.')){
+      if(path.startsWith('std.sys.MemFs.')){
+        if(!provideStack.includes('std.sys.MemFs'))E0502('std.sys.Fs',e.line);
+      }else if(path.startsWith('std.sys.Fs.')){
+        const cur=fnStack[fnStack.length-1];
+        const ok=provideStack.includes('std.sys.Fs')||provideStack.includes('std.sys.MemFs')||(cur&&cur.needs&&cur.needs.includes('std.sys.Fs'));
+        if(!ok)E0502('std.sys.Fs',e.line);
+      }
+      const m=path.split('.').pop();
+      if(m==='write_text'){memFs[args[0]]=String(args[1]);return null}
+      if(m==='read_text'){if(!(args[0] in memFs))throw new BloodErr("io_error: no such file '"+args[0]+"'",e.line);return memFs[args[0]]}
+      if(m==='write'){OUT.push(fmt(args[0]));return null}
+      throw new BloodErr("unknown service method '"+path+"'",e.line);
+    }
+    if(BUILTINS[path])return BUILTINS[path](args);
+    const f=fns[path];
+    if(f){
+      if(args.length!==f.params.length)throw new BloodErr("'"+path+"' expects "+f.params.length+" argument(s), got "+args.length,e.line);
+      const fe=envNew(G);
+      f.params.forEach((pn,i)=>{fe.vars[pn]=args[i]});
+      fnStack.push(f);
+      try{return interpBlock(f.body,fe)}finally{fnStack.pop()}
+    }
+    if(path.includes('.')){
+      const i=path.lastIndexOf('.');
+      const bn=path.slice(0,i),m=path.slice(i+1);
+      let base;
+      try{base=lookup(bn,e.line,env)}catch(_){base=undefined}
+      if(base!==undefined){
+        if(Array.isArray(base)){
+          if(m==='len')return base.length;
+          if(m==='sort')return base.slice().sort((a,b)=>a-b);
+          if(m==='push'){base.push(args[0]);return base.length}
+          if(m==='pop')return base.pop();
+          if(m in ARRM&&args.length===1&&typeof args[0]==='function')return ARRM[m](base,args[0]);
+        }
+        if(typeof base==='string'){
+          if(m==='len')return base.length;
+          if(m==='upper')return base.toUpperCase();
+          if(m==='lower')return base.toLowerCase();
+          if(m==='trim')return base.trim();
+          if(m==='split')return base.split(args[0]||'');
+        }
+      }
+    }
+    throw new BloodErr("unknown function '"+path+"'"+(e.line?' (line '+e.line+')':''),e.line);
+  }
+
+  try{
+    const ast=bloodParse(bloodLex(src));
+    for(const it of ast)exec(it,G);
+    return {ok:true,out:OUT};
+  }catch(e){
+    if(e&&e.__fail)return {ok:false,err:e.msg+(e.line?' (line '+e.line+')':''),out:OUT};
+    if(e&&e.blood)return {ok:false,err:e.message,out:OUT};
+    return {ok:false,err:'internal playground error: '+e.message,out:OUT};
+  }
+}
+/*BLOOD-INTERPRETER>>*/
+
+/* ============================================================
+   PLAYGROUND wiring
+============================================================ */
+const BLOOD_PRESETS={
+"hello":`// welcome to the blood playground — edit anything, then press Run.
+// this is a real simulator for a subset of Blood, in your browser.
+
+fn greet(name: str) -> str {
+    "hello, $name!"
+}
+
+show(greet("world"))
+show(greet("blood"))
+
+let xs = [3, 1, 2]
+show(xs.len())
+show(xs)`,
+"loops with state":`// loop-with-state: \`continue(..)\` advances the state, \`break v\` IS the value.
+fn sum_to(n: u64) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i >= n { break acc }
+        continue(i + 1, acc + i)
+    }
+}
+
+show(sum_to(10))
+show(sum_to(100))
+show(sum_to(1000))`,
+"closures":`// trailing-closure pipelines — no lifetime annotations, ever.
+let xs = [4, 8, 15, 16, 23, 42]
+
+let doubled = xs.map { x => x * 2 }
+show(doubled)
+
+let big = xs.filter { x => x > 15 }
+show(big)
+
+show(xs.sort())`,
+"capabilities":`// capabilities — this program does NOT compile as written (press Run).
+// uncomment the provide block, then Run again and watch E0502 disappear.
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    // provide { std.sys.MemFs } {
+        std.sys.MemFs.write_text("scratch.txt", "kept")?
+        show(std.sys.MemFs.read_text("scratch.txt")?)
+    // }
+}
+
+main()`,
+"ownership":`// ownership — the move checker runs with the interpreter.
+let name = "orbit"
+let _ = move name
+
+show(name)   // ← error: \`name\` was moved. delete the move line, then Run.`,
+"patterns":`// patterns — tag values + match (exhaustive or error).
+fn area(s) -> i64 {
+    match s {
+        .Rect(w, h) => w * h,
+        .Circle(r)  => 3 * r * r,
+        .Empty      => 0,
+    }
+}
+
+show(area(.Rect(3, 4)))
+show(area(.Circle(2)))
+show(area(.Empty))`
+};
+let spCur='hello';
+function spRenderTabs(){
+  $('spTabs').innerHTML='';
+  Object.keys(BLOOD_PRESETS).forEach(name=>{
+    const b=document.createElement('button');
+    b.textContent=name;
+    if(name===spCur)b.classList.add('active');
+    b.addEventListener('click',()=>{spCur=name;$('spEdit').value=BLOOD_PRESETS[name];spRenderTabs();spRunNow()});
+    $('spTabs').appendChild(b);
+  });
+}
+function spRunNow(){
+  const r=bloodRun($('spEdit').value);
+  const o=$('spOut');
+  const out=(r.out&&r.out.length)?r.out.join('\n')+'\n':'';
+  if(r.ok){o.className='sp-out ok';o.textContent=(out||'')+'— ok · '+(r.out?r.out.length:0)+' line(s) of output · 0 failed'}
+  else{o.className='sp-out err';o.textContent=out+'✗ '+r.err}
+}
+$('spRun').addEventListener('click',spRunNow);
+$('spReset').addEventListener('click',()=>{$('spEdit').value=BLOOD_PRESETS[spCur];spRunNow()});
+$('spEdit').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();spRunNow()}});
+$('spEdit').value=BLOOD_PRESETS[spCur];
+spRenderTabs();
+spRunNow();
+
+/* ============================================================
+   EXHAUSTIVENESS demo
+============================================================ */
+(function(){
+  const ARMS=[{n:'.Rect { w, h }',on:true},{n:'.Circle(r)',on:true},{n:'.Empty',on:true}];
+  const SAMPLES=[{label:'area(.Rect(3, 4))',v:{tag:'Rect',a:3,b:4}},{label:'area(.Circle(2))',v:{tag:'Circle',r:2}},{label:'area(.Empty)',v:{tag:'Empty'}}];
+  let cur=1;
+  function render(){
+    $('arms').innerHTML='';
+    ARMS.forEach((a,i)=>{
+      const d=document.createElement('div');
+      d.className='arm'+(a.on?'':' off');
+      d.innerHTML='<span class="bx">✓</span><span>'+a.n+'</span><span style="margin-left:auto;color:var(--faint);font-size:11px">'+(a.on?'covered':'removed')+'</span>';
+      d.addEventListener('click',()=>{a.on=!a.on;render()});
+      $('arms').appendChild(d);
+    });
+    const off=ARMS.filter(a=>!a.on).map(a=>a.n.split(/[( {]/)[0].trim());
+    const s=SAMPLES[cur];
+    if(off.length===0){
+      let val=0;
+      if(s.v.tag==='Rect')val=s.v.a*s.v.b;
+      else if(s.v.tag==='Circle')val=3*s.v.r*s.v.r;
+      const o=$('armOut');o.className='compile-out ok';
+      o.textContent='match is exhaustive · '+s.label+' = '+val;
+    }else{
+      const o=$('armOut');o.className='compile-out err';
+      o.textContent='error[E0158]: non-exhaustive patterns — missing: '+off.join(', ')+'\n  = hint: add an arm for '+off[0]+' (or the compiler stops you here)';
+    }
+  }
+  SAMPLES.forEach((s,i)=>{
+    const b=document.createElement('button');b.className='btn';b.style.cssText='font-size:12px;padding:7px 14px;margin-right:8px';b.textContent=s.label;
+    b.addEventListener('click',()=>{cur=i;render()});
+    $('arms').parentNode.insertBefore(b,$('arms'));
+  });
+  render();
+})();
+
+/* ============================================================
+   RACE demo — virtual clock, seeded
+============================================================ */
+(function(){
+  const LANES=[{n:'read artifacts',c:'#6aa6ff'},{n:'hash source',c:'#3ecf8e'},{n:'write report',c:'#f5a623'}];
+  let seed=42,rng=null,anim=null;
+  function newRng(){rng=xorshift32(seed);$('raceClock').innerHTML='seed <b>'+seed+'</b> · running…'}
+  function renderLanes(){ $('lanes').innerHTML=LANES.map(l=>'<div class="lane"><span class="nm">'+l.n+'</span><div class="track"><div class="dotp" style="background:'+l.c+'"></div></div><span class="t">—</span></div>').join('') }
+  function run(replay){
+    if(anim)cancelAnimationFrame(anim);
+    if(!replay)newRng(); else $('raceClock').innerHTML='seed <b>'+seed+'</b> · replaying…';
+    renderLanes();
+    const durs=LANES.map(()=>90+ (rng()%320));
+    const winner=durs.indexOf(Math.min(...durs));
+    const max=Math.max(...durs);
+    const lanes=[...document.querySelectorAll('.lane')];
+    const t0=performance.now(),DUR=1250;
+    function frame(t){
+      const k=Math.min((t-t0)/DUR,1);
+      lanes.forEach((el,i)=>{
+        const prog=Math.min(k*max/durs[i],1);
+        el.querySelector('.dotp').style.left=(6+prog*88)+'%';
+        el.querySelector('.t').textContent=prog>=1?durs[i]+'µs':Math.round(durs[i]*prog)+'µs';
+        if(prog>=1&&i===winner)el.classList.add('win');
+      });
+      if(k<1)anim=requestAnimationFrame(frame);
+      else{
+        const wall=(performance.now()-t0).toFixed(0);
+        $('raceClock').innerHTML='seed <b>'+seed+'</b> · race picked <b style="color:var(--green)">'+LANES[winner].n+'</b> @ '+durs[winner]+'µs · virtual clock '+Math.min(...durs)+'µs — wall time '+wall+'ms, irrelevant · replay gives the same winner, byte for byte';
+      }
+    }
+    anim=requestAnimationFrame(frame);
+  }
+  $('raceRun').addEventListener('click',()=>run(false));
+  $('raceReplay').addEventListener('click',()=>run(true));
+  $('raceNew').addEventListener('click',()=>{seed=(seed*1103515245+12345)>>>0;seed=seed%99991;run(false)});
+  newRng();renderLanes();
+})();
+
+/* ============================================================
+   CACHE simulator
+============================================================ */
+(function(){
+  let key='a3f19c04',busy=false;
+  function hexn(){return Math.floor(Math.random()*65536).toString(16).padStart(4,'0')}
+  function setState(s,warm){$('cacheState').textContent=s;$('cacheBar').classList.toggle('warm',!!warm)}
+  $('cacheEdit').addEventListener('click',()=>{
+    if(busy)return;busy=true;
+    setState('source changed — hashing new content…');
+    const bar=$('cacheBar').querySelector('i');bar.style.width='8%';
+    let n=0;
+    const t=setInterval(()=>{
+      key=hexn()+hexn();
+      $('cacheHash').textContent='key '+key+'…';
+      if(++n>6){
+        clearInterval(t);
+        key=hexn()+hexn();$('cacheHash').textContent='key '+key+'…';
+        bar.style.width='100%';
+        setTimeout(()=>{
+          setState('COLD rebuild · 0.76 s — lex → parse → check → C → cc · artifact stored + SHA-256 checksummed · next build: 4 ms');
+          bar.style.width='0%';busy=false;
+        },420);
+      }
+    },70);
+  });
+  $('cacheWarm').addEventListener('click',()=>{
+    if(busy)return;busy=true;
+    const bar=$('cacheBar').querySelector('i');bar.style.width='100%';
+    setState('WARM cache hit · 4 ms — SHA-256 verified, no recompile (190× faster than cold)');
+    setTimeout(()=>{bar.style.width='0%';busy=false},650);
+  });
+  setState('key '+key+'… · cached, verified · next build: 4 ms',true);
+})();
+
+/* ============================================================
+   existing demos: capabilities / ownership / refinements / property tests
+============================================================ */
+const capSw=$('capSwitch'),capOut=$('capOut'),capLabel=$('capLabel');
+capSw.addEventListener('click',()=>{
+  const on=capSw.classList.toggle('on');
+  capLabel.textContent='provide { std.sys.MemFs } — '+(on?'on':'off');
+  capOut.className='compile-out '+(on?'ok':'err');
+  capOut.textContent=on
+    ?'./main.blood: ok\n  capabilities satisfied: std.sys.Fs ← std.sys.MemFs (provided)'
+    :"error[E0502]: service 'std.sys.Fs' is not available here\n  = hint: declare `needs { std.sys.Fs }` on the function or use `provide { std.sys.Fs }`";
+});
+
+const ownOut=$('ownOut');
+document.querySelectorAll('#ownSeg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#ownSeg button').forEach(x=>x.classList.remove('active'));
   b.classList.add('active');
-  const buggy = b.dataset.v === 'buggy';
-  ptCases.innerHTML = ''; clearInterval(ptTimer);
-  ptOut.className = 'compile-out ' + (buggy ? 'err' : 'ok');
-  ptOut.textContent = buggy
-    ? 'case 6 failed — assertion_failed: 81 < 104'
-    : '24 cases passed · seed 42 · balance invariant held';
+  const bad=b.dataset.step==='bad';
+  ownOut.className='compile-out '+(bad?'err':'ok');
+  ownOut.textContent=bad
+    ?'error[E04xx]: cannot move `name` while `best` borrows it\n  = hint: move after the last use of `best`, or derive Copy'
+    :'./longer.blood: ok\n  `name` moved after last use; `best` released before the move';
+}));
+
+const refSlider=$('refSlider'),refOut=$('refOut');
+const Q=m=>m<=3?'Q1':m<=6?'Q2':m<=9?'Q3':'Q4';
+function refUpdate(){
+  const m=+refSlider.value;
+  const ok=m>=1&&m<=12;
+  refOut.className='compile-out '+(ok?'ok':'err');
+  refOut.textContent=ok
+    ?'quarter('+m+') → "'+Q(m)+'"   · compiles, runs'
+    :'error[E0302]: '+m+' is outside Month (u64 where self >= 1 && self <= 12)\n  = hint: use .check(n)? at runtime boundaries, or a literal 1..=12';
+}
+refSlider.addEventListener('input',refUpdate);refUpdate();
+
+const ptCases=$('ptCases'),ptOut=$('ptOut');
+let ptTimer=null;
+function runPt(version){
+  clearInterval(ptTimer);
+  let i=0,html='';
+  const total=version==='buggy'?6:24;
+  ptTimer=setInterval(()=>{
+    i++;
+    html+='<span class="dot'+(version==='buggy'&&i===6?' bad':'')+'"></span>';
+    ptCases.innerHTML='cases: '+html;
+    if(version==='buggy'&&i===6){
+      clearInterval(ptTimer);
+      ptOut.className='compile-out err';
+      ptOut.textContent='case 6 failed — assertion_failed: 81 < 104\n  shrinking… smallest failing input: 2 withdrawals, lock at step 1';
+    }else if(i>=total){
+      clearInterval(ptTimer);
+      ptOut.className='compile-out ok';
+      ptOut.textContent='24 cases passed · seed 42 · balance invariant held';
+    }else{
+      ptOut.className='compile-out';
+      ptOut.textContent='running case '+(i+1)+'…';
+    }
+  },120);
+}
+$('ptPlay').addEventListener('click',()=>runPt(document.querySelector('#ptSeg button.active').dataset.v));
+document.querySelectorAll('#ptSeg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#ptSeg button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const buggy=b.dataset.v==='buggy';
+  ptCases.innerHTML='';clearInterval(ptTimer);
+  ptOut.className='compile-out '+(buggy?'err':'ok');
+  ptOut.textContent=buggy
+    ?'case 6 failed — assertion_failed: 81 < 104'
+    :'24 cases passed · seed 42 · balance invariant held';
 }));
 </script>
 
@@ -557,8 +1579,10 @@ document.querySelectorAll('#ptSeg button').forEach(b => b.addEventListener('clic
     affine compile-time ownership with move/mut semantics and @derive(Copy), exhaustive pattern matching, refinement types,
     deterministic property testing with seeded std.Tape inputs, a SHA-256 content-addressed incremental build cache, and a native
     C11 code generator with an embedded single-header runtime compiled by cc/gcc/clang — no LLVM required. CLI commands:
-    blood new, blood check, blood build, blood run, blood test, blood cache clear. License: MIT.
-    Canonical source: github.com/Gost-co/blood-testosterone. Live landing page: blood-testosterone.vercel.app.
+    blood new, blood check, blood build, blood run, blood test, blood cache clear. This page also ships an interactive browser
+    playground: a working simulator for a subset of Blood (functions, loop-with-state, closures, capability checking, moves,
+    match) plus live demos of capabilities, ownership, refinement types, exhaustiveness, virtual-clock races and the build cache.
+    License: MIT. Canonical source: github.com/Gost-co/blood-testosterone. Live landing page: blood-testosterone.vercel.app.
   </div>
 </div>
 

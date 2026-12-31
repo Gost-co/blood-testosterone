@@ -11,6 +11,7 @@ Blood is a systems programming language (upstream: https://github.com/anomalyco/
 - Repository: https://github.com/Gost-co/blood-testosterone
 - Landing page (live): https://blood-testosterone.vercel.app · in-repo copy: docs/index.html
 - Brochure: docs/blood-rs.pdf (in-repo)
+- Interactive playground: browser simulator for a Blood subset (functions, loop-with-state, closures, capabilities, moves, match) on the landing page — runs client-side, no install
 - Language reference (upstream): https://github.com/anomalyco/blood/blob/dev/docs/guide/language.md
 
 ## What is implemented (all working, all tested)
