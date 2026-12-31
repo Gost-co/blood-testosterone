@@ -334,6 +334,8 @@ test "greets" {
 
     #[test]
     fn test_names_are_not_format_strings() {
+        // BLOOD_CACHE_DIR is process-global; hold the lock for the whole test.
+        let _guard = crate::cache::CACHE_ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         // A test named with printf conversions must be emitted as a printf
         // ARGUMENT, never part of the format string, and must run cleanly.
         let src = "namespace t\npub fn f() -> u64 { 42 }\ntest \"%s%s%s%n%d evil\" { assert f() == 42 }\n";
@@ -356,6 +358,8 @@ test "greets" {
 
     #[test]
     fn end_to_end_build_run() {
+        // BLOOD_CACHE_DIR is process-global; hold the lock for the whole test.
+        let _guard = crate::cache::CACHE_ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         let dir = std::env::temp_dir().join(format!("blood-driver-test-{}", std::process::id()));
         std::env::set_var("BLOOD_CACHE_DIR", &dir);
         let p = dir.join("hello.blood");

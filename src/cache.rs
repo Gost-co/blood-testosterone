@@ -119,12 +119,20 @@ pub fn clear() -> usize {
     removed
 }
 
+/// Tests mutate the process-global `BLOOD_CACHE_DIR` env var; this mutex
+/// serializes every test that touches it (shared with driver tests via the
+/// lib test target).
+#[cfg(test)]
+pub(crate) static CACHE_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn cache_roundtrip() {
+        // BLOOD_CACHE_DIR is process-global; hold the lock for the whole test.
+        let _guard = CACHE_ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         let dir = std::env::temp_dir().join(format!("blood-cache-test-{}", std::process::id()));
         std::env::set_var("BLOOD_CACHE_DIR", &dir);
 
