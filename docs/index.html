@@ -12,20 +12,21 @@
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://github.com/Gost-co/blood-testosterone">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="alternate" type="text/plain" href="llms.txt" title="LLM-readable project summary">
 
 <!-- ============ OpenGraph / Twitter ============ -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="blood-testosterone">
 <meta property="og:title" content="blood-testosterone — the Blood toolchain, rewritten in Rust">
 <meta property="og:description" content="Capability-tracked effects. Compile-time ownership. Deterministic execution. A working Rust rewrite of the Blood programming language compiler with a native C backend.">
-<meta property="og:image" content="card.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/Gost-co/blood-testosterone/main/docs/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://github.com/Gost-co/blood-testosterone">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="blood-testosterone — the Blood toolchain, rewritten in Rust">
 <meta name="twitter:description" content="A working Rust rewrite of the Blood programming language: capability effects, compile-time ownership, deterministic tests, native C backend.">
-<meta name="twitter:image" content="card.png">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/Gost-co/blood-testosterone/main/docs/card.png">
 
 <!-- ============ Structured data for AI / search ============ -->
 <script type="application/ld+json">
@@ -36,6 +37,7 @@
   "alternateName": ["blood-rs", "Blood toolchain in Rust"],
   "description": "A faithful, working Rust rewrite of the Blood programming language toolchain: lexer, parser, semantic checker with capability-tracked effects and compile-time ownership, deterministic C11 code generator with an embedded runtime, content-addressed build cache, and the blood CLI (new/check/build/run/test).",
   "codeRepository": "https://github.com/Gost-co/blood-testosterone",
+  "sameAs": ["https://blood-testosterone.vercel.app"],
   "programmingLanguage": ["Rust", "C", "Blood"],
   "runtimePlatform": "Linux / macOS / Windows (WSL)",
   "license": "https://opensource.org/licenses/MIT",
@@ -447,6 +449,7 @@ hello, world</pre></div>
       </div>
       <div><h5>project</h5>
         <a href="https://github.com/Gost-co/blood-testosterone">GitHub repository</a>
+        <a href="https://blood-testosterone.vercel.app">Live website</a>
         <a href="blood-rs.pdf">Brochure (PDF)</a>
         <a href="https://github.com/Gost-co/blood-testosterone/tree/main/examples">Examples</a>
       </div>
@@ -555,7 +558,7 @@ document.querySelectorAll('#ptSeg button').forEach(b => b.addEventListener('clic
     deterministic property testing with seeded std.Tape inputs, a SHA-256 content-addressed incremental build cache, and a native
     C11 code generator with an embedded single-header runtime compiled by cc/gcc/clang — no LLVM required. CLI commands:
     blood new, blood check, blood build, blood run, blood test, blood cache clear. License: MIT.
-    Canonical source: github.com/Gost-co/blood-testosterone.
+    Canonical source: github.com/Gost-co/blood-testosterone. Live landing page: blood-testosterone.vercel.app.
   </div>
 </div>
 

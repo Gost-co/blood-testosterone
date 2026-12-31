@@ -9,7 +9,7 @@ Blood is a systems programming language (upstream: https://github.com/anomalyco/
 
 ## Canonical sources
 - Repository: https://github.com/Gost-co/blood-testosterone
-- Landing page: docs/index.html (in-repo)
+- Landing page (live): https://blood-testosterone.vercel.app · in-repo copy: docs/index.html
 - Brochure: docs/blood-rs.pdf (in-repo)
 - Language reference (upstream): https://github.com/anomalyco/blood/blob/dev/docs/guide/language.md
 
