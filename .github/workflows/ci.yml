@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  build-test:
+    name: build + test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.85"
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Build (release)
+        run: cargo build --release
+
+      - name: Unit + security tests
+        run: cargo test
+
+      - name: Check examples (capabilities + ownership)
+        run: |
+          ./target/release/blood check examples/hello.blood
+          ./target/release/blood check examples/tour.blood
+          ./target/release/blood check examples/units.blood
+
+      - name: Run example test suites
+        run: |
+          ./target/release/blood test examples/hello.blood
+          ./target/release/blood test examples/tour.blood
+          ./target/release/blood test examples/units.blood
+
+      - name: Run example programs
+        run: |
+          ./target/release/blood run examples/units.blood
+          ./target/release/blood run examples/hello.blood
+
+      - name: Smoke test (blood new + check + test + run)
+        run: |
+          ./target/release/blood new smoke-app
+          cd smoke-app
+          ../target/release/blood check
+          ../target/release/blood test
+          ../target/release/blood run

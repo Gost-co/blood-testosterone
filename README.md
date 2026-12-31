@@ -15,10 +15,11 @@ memory-safe · capability-tracked effects · compile-time ownership · determini
 [![deps](https://img.shields.io/badge/deps-libc%20%2B%20libm%20only-3ecf8e)](#-architecture)
 [![license](https://img.shields.io/badge/license-MIT-6aa6ff)](#license)
 [![security](https://img.shields.io/badge/security-audited%20·%20hardened-3ecf8e)](#-security-model)
+[![release](https://img.shields.io/badge/release-v0.01.0-c21f2f)](https://github.com/Gost-co/blood-testosterone/releases/tag/v0.01.0)
 
 **one binary. no LLVM. `source.blood` → native executable.**
 
-[Get started](#-get-started-in-60-seconds) · [Features](#-the-language-feature-by-feature) · [Security](#-security-model) · [Landing page](docs/index.html) · [PDF brochure](docs/blood-rs.pdf)
+[Get started](#-get-started-in-60-seconds) · [Features](#-the-language-feature-by-feature) · [Security](#-security-model) · [Landing page](docs/index.html) · [PDF brochure](docs/blood-rs.pdf) · [**Release v0.01.0 →**](https://github.com/Gost-co/blood-testosterone/releases/tag/v0.01.0)
 
 </div>
 
