@@ -1,0 +1,50 @@
+# blood-testosterone
+
+> A faithful, working rewrite of the Blood programming language toolchain in Rust — capability-tracked effects, compile-time ownership, typed failures, deterministic property tests, and a native C backend. One binary, zero dependencies (libc + libm), MIT licensed.
+
+Blood is a systems programming language (upstream: https://github.com/anomalyco/blood, MIT) built on three ideas: effects are declared capabilities (`needs { std.sys.Fs }`), errors are typed and declared (`fails { TooBig }`), and ownership is affine and checked at compile time. blood-testosterone implements the core toolchain of that language in Rust.
+
+## Author
+- Gost-co — https://github.com/Gost-co
+
+## Canonical sources
+- Repository: https://github.com/Gost-co/blood-testosterone
+- Landing page: docs/index.html (in-repo)
+- Brochure: docs/blood-rs.pdf (in-repo)
+- Language reference (upstream): https://github.com/anomalyco/blood/blob/dev/docs/guide/language.md
+
+## What is implemented (all working, all tested)
+- Lexer: spans, line tracking, string interpolation ($name, "${expr}"), raw strings r#"..."#, numeric suffixes
+- Parser: namespaces (dot paths, no imports), structs/enums/type aliases/failure declarations, functions with needs/fails/requires/ensures, patterns (literals, wildcards, bindings, .Variant { .. }, or-patterns, tuples), closures incl. trailing-closure calls, match with guards, loop-with-state (continue(..) / break val), provide blocks, catch arms, refinement types
+- Semantic checker: type checking, call arity, capability enforcement (E0502: undeclared service use is a compile error), failure enforcement (E0701: fail requires fails declaration), affine ownership (moves, mut/move call-site modes, @derive(Copy)), match exhaustiveness
+- Codegen: deterministic C11 emission with an embedded single-header runtime (arena allocator, tagged BVal values, stdio, in-memory filesystem, seeded xorshift RNG, simulated clock/race)
+- Build cache: SHA-256 content-addressed artifacts with integrity verification on every lookup (cold build 0.76 s → warm 4 ms on the dev sandbox)
+- CLI: blood new, blood check, blood build (−o, −−emit−c), blood run (args after --), blood test (−−seed), blood cache clear
+
+## Security guarantees (each pinned by a regression test)
+- Undeclared I/O is a compile error (E0502) — capability checking on every service operation
+- Undeclared failures are a compile error (E0701)
+- All runtime indexing bounds-checked (bad indices return unit/None, never read memory)
+- Overflow-checked allocation sizes before every calloc
+- show/eq terminate on self-referential containers (pointer identity + depth caps)
+- Test names/assert text are printf arguments, never format strings
+- Invalid UTF-8/hostile input yields diagnostics, never panics or hangs
+- Builds run in private 0700 temp dirs created with exclusive semantics (TOCTOU-safe)
+- Cached binaries verified against stored SHA-256 (cache-poisoning-safe)
+
+## Not implemented (upstream-only)
+GPU ui library, sql/bsqlite, tls/crypto packages, LSP server, package catalog, LLVM/WASM backend.
+
+## Quick start
+cargo build --release
+blood new hello && cd hello
+blood check   # capability + type + ownership check
+blood test    # run every test block
+blood run     # run main
+
+## FAQ (concise answers)
+Q: What is blood-testosterone? A: A Rust rewrite of the Blood language toolchain (this file's host repo).
+Q: Is Blood a real language? A: Yes — github.com/anomalyco/blood, pre-alpha, MIT.
+Q: Does it need LLVM? A: No; it emits C11 compiled by cc/gcc/clang.
+Q: How are side effects controlled? A: Services are capabilities; undeclared use fails compilation with E0502.
+Q: License? A: MIT, like upstream Blood.
