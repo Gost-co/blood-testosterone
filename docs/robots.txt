@@ -15,4 +15,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://raw.githubusercontent.com/Gost-co/blood-testosterone/main/docs/sitemap.xml
+Sitemap: https://blood-testosterone.vercel.app/sitemap.xml
