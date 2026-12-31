@@ -1,0 +1,59 @@
+// A tiny unit-conversion demo exercising `main`, user functions,
+// structs, enums, error handling and stdio.
+//
+//   blood run examples/units.blood
+
+namespace units
+
+@derive(Copy, std.Eq)
+struct Temp {
+    c: f64,
+}
+
+enum Scale {
+    .Celsius,
+    .Fahrenheit,
+    .Kelvin,
+}
+
+fail OutOfRange
+
+pub fn from_fahrenheit(f: f64) -> Temp fails OutOfRange {
+    let c = (f - 32.0) / 1.8
+    if c < -273.15 {
+        fail OutOfRange
+    }
+    Temp { c }
+}
+
+pub fn show(t: Temp, scale: Scale) -> str {
+    match scale {
+        .Celsius => std.text.show(t.c),
+        .Fahrenheit => std.text.show(t.c * 1.8 + 32.0),
+        .Kelvin => std.text.show(t.c + 273.15),
+    }
+}
+
+pub fn report(f: f64) -> str fails OutOfRange {
+    let t = from_fahrenheit(f)?
+    "f=${f} -> C ${show(t, Scale.Celsius)}, F ${show(t, Scale.Fahrenheit)}, K ${show(t, Scale.Kelvin)}"
+}
+
+test "water boils" {
+    let t = from_fahrenheit(212.0)
+    assert show(t, Scale.Celsius) == "100"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("temperature tour\n")?
+
+    // In-range values convert normally.
+    let line = report(212.0) ?? "unreachable"
+    std.sys.Stdio.write_out("${line}\n")?
+
+    // Out-of-range values are rescued by `catch`.
+    let bad = report(-1000.0) catch {
+        OutOfRange { .. } => "below absolute zero!"
+    }
+    std.sys.Stdio.write_out("${bad}\n")?
+}
