@@ -102,7 +102,10 @@
 
   /* hero */
   header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);text-align:center;
-    background:radial-gradient(1100px 480px at 50% -12%, rgba(255,77,94,.16), transparent 65%), var(--bg)}
+    background:radial-gradient(1100px 480px at 50% -12%, rgba(255,77,94,.10), transparent 65%),
+               radial-gradient(900px 620px at 72% 30%, rgba(16,44,50,.55), transparent 62%),
+               radial-gradient(820px 560px at 16% 82%, rgba(12,34,40,.5), transparent 60%),
+               linear-gradient(180deg,#0b1116 0%, var(--bg) 82%)}
   #sky{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
   #sky:active{cursor:grabbing}
   .hero{padding:84px 0 60px;position:relative;z-index:2;pointer-events:none}
@@ -122,6 +125,17 @@
   .badge b{color:var(--text);font-weight:600}
   .badge.ok b{color:var(--green)} .badge.inf b{color:var(--blue)} .badge.warn b{color:var(--amber)}
   .sky-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11.5px;color:var(--faint);z-index:2;pointer-events:none}
+
+  /* floating-forms overlays: scanlines + vignette (soft-focus conduits fx) */
+  .fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .fx.scan{background:repeating-linear-gradient(0deg,rgba(3,4,5,.20) 0px,rgba(3,4,5,.20) 1px,transparent 1px,transparent 3px);opacity:.5}
+  .fx.vig{background:radial-gradient(118% 94% at 50% 42%,transparent 50%,rgba(2,4,6,.66) 100%)}
+  .hud{position:absolute;z-index:2;pointer-events:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:rgba(216,158,136,.78);text-transform:uppercase;line-height:1.9}
+  .hud.lv{left:20px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;letter-spacing:.3em}
+  .hud.rv{right:20px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;letter-spacing:.3em;color:rgba(216,158,136,.55)}
+  .hud.bl{left:22px;bottom:16px;white-space:pre}
+  .hud.br{right:22px;bottom:16px;white-space:pre;text-align:right}
+  @media(max-width:860px){.hud{display:none}}
 
   /* demo frame (blood-lang.org style: demo on top, code under) */
   .demo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
@@ -249,6 +263,8 @@
 <!-- ================= HERO ================= -->
 <header>
   <canvas id="sky"></canvas>
+  <div class="fx vig"></div>
+  <div class="fx scan"></div>
   <div class="wrap hero">
     <h1>blood-testosterone: <span class="accent">a stupidly safe</span> language toolchain<br>for building anything</h1>
     <p class="tagline">a <b>working Rust rewrite</b> of the <a href="https://github.com/anomalyco/blood">Blood</a> programming language compiler —<br>
@@ -269,7 +285,15 @@
       <span class="badge inf">license <b>MIT</b></span>
     </div>
   </div>
-  <div class="sky-hint">✋ touch the planets — drag them, feed them droplets (seed <span id="skySeed">42</span> · deterministic)</div>
+  <div class="hud lv">specimen study — blood/rs · 2026</div>
+  <div class="hud rv">rust 1.85 · c11 · seed 42</div>
+  <div class="hud bl">n° 006 — capillary conduit
+shell  frosted borosilicate
+core   hemo / shore 20a</div>
+  <div class="hud br">tension 0.620 n
+layers 07 / depth 24 m
+rec    <span id="recClock">00:00:00:00</span></div>
+  <div class="sky-hint">✋ drag to stir the conduits — floating forms, soft focus (seed <span id="skySeed">42</span> · deterministic)</div>
 </header>
 
 <!-- ================= PLAYGROUND ================= -->
@@ -633,82 +657,125 @@ document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
 }));
 
 /* ============================================================
-   HERO CANVAS — touch the planets (deterministic, seeded)
+   HERO CANVAS — floating forms: soft-focus frosted conduits
+   (dribbble-inspired; deterministic mulberry32 seed, 2D canvas)
 ============================================================ */
 (function(){
   const cv=$('sky'),ctx=cv.getContext('2d');
-  let W=0,H=0,DPR=1,seed=42,rnd=null,planets=[],drops=[],ptr={x:0,y:0,down:false,grab:-1},raf=null;
+  const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CANBLUR=typeof ctx.filter==='string';
+  const pad=v=>String(v).padStart(2,'0');
+  let W=0,H=0,DPR=1,seed=42,rnd=null,tubes=[],raf=null,frames=0;
+  const ptr={tx:0.5,ty:0.5,x:0,y:0,down:false,px:-9999,py:-9999};
   function resize(){
     DPR=Math.min(window.devicePixelRatio||1,2);
     W=cv.clientWidth;H=cv.clientHeight;
     cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
     init(seed);
+    if(RM)draw(0);
   }
   function init(s){
-    seed=s;$('skySeed').textContent=s;rnd=mulberry32(s);
-    planets=[
-      {x:W*.24,y:H*.62,r:26,ring:true,vx:.12,vy:-.05,ph:rnd()*6.28},
-      {x:W*.76,y:H*.34,r:17,ring:false,vx:-.09,vy:.07,ph:rnd()*6.28}
-    ];
-    drops=[];
-    for(let i=0;i<34;i++){
-      drops.push({x:rnd()*W,y:rnd()*H,vx:(rnd()-.5)*.5,vy:(rnd()-.5)*.5,r:1.6+rnd()*3.2,o:.35+rnd()*.5,home:rnd()<.5?0:1});
-    }
-  }
-  function step(){
-    for(const p of planets){
-      p.x+=p.vx;p.y+=p.vy+Math.sin(p.ph+=.004)*.15;
-      if(p.x<p.r||p.x>W-p.r)p.vx*=-1; if(p.y<p.r||p.y>H-p.r)p.vy*=-1;
-    }
-    for(const d of drops){
-      let ax=0,ay=0;
-      for(const p of planets){
-        const dx=p.x-d.x,dy=p.y-d.y,ds=Math.hypot(dx,dy)+8,f=Math.min(p.r*38/(ds*ds),.05);
-        ax+=dx*ds*f/ (ds); ay+=dy*ds*f/(ds);
-        ax+=dx*.0018;ay+=dy*.0018;
+    seed=s;if($('skySeed'))$('skySeed').textContent=s;rnd=mulberry32(s);
+    tubes=[];
+    const n=7;
+    for(let k=0;k<n;k++){
+      const z=n===1?0.5:k/(n-1);                 // 0 = far, 1 = near
+      const r=(26+z*54)*(W<700?0.72:1);
+      const yb=(0.12+rnd()*0.76)*H;
+      const pts=[];
+      const NP=5;
+      for(let i=0;i<NP;i++){
+        pts.push({
+          x:W*-0.14+(i/(NP-1))*W*1.28+(rnd()-0.5)*W*0.10,
+          y:yb+(rnd()-0.5)*H*0.46
+        });
       }
-      if(ptr.down&&ptr.grab<0){
-        const dx=ptr.x-d.x,dy=ptr.y-d.y,ds=Math.hypot(dx,dy);
-        if(ds<160&&ds>4){const f=.16/(ds*.12+1);ax+=dx*f*.09;ay+=dy*f*.09;}
-      }
-      d.vx=(d.vx+ax)*.985;d.vy=(d.vy+ay)*.985;
-      const sp=Math.hypot(d.vx,d.vy);if(sp>2.4){d.vx*=2.4/sp;d.vy*=2.4/sp}
-      d.x+=d.vx;d.y+=d.vy;
-      if(d.x<-12)d.x=W+12; if(d.x>W+12)d.x=-12;
-      if(d.y<-12)d.y=H+12; if(d.y>H+12)d.y=-12;
+      tubes.push({pts:pts,r:r,z:z,ph:rnd()*6.283,amp:8+rnd()*16,sp:0.00013+rnd()*0.00021});
     }
+    tubes.sort((a2,b2)=>a2.z-b2.z);              // paint far -> near
   }
-  function draw(){
+  function wobble(t,tms){
+    return t.pts.map((p,i)=>{
+      let x=p.x+Math.sin(tms*t.sp+t.ph+i*1.9)*t.amp+Math.sin(tms*t.sp*0.53+t.ph*2.1+i)*t.amp*0.8;
+      let y=p.y+Math.cos(tms*t.sp*0.8+t.ph+i*1.3)*t.amp*0.8;
+      if(ptr.down){                              // stir: drag bends nearby conduits
+        const dx=x-ptr.px,dy=y-ptr.py,d=Math.hypot(dx,dy);
+        if(d<190&&d>1){const f=(1-d/190)*30;x+=dx/d*f;y+=dy/d*f;}
+      }
+      return {x:x,y:y};
+    });
+  }
+  function tracePath(pts){
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length-1;i++){
+      const xc=(pts[i].x+pts[i+1].x)/2,yc=(pts[i].y+pts[i+1].y)/2;
+      ctx.quadraticCurveTo(pts[i].x,pts[i].y,xc,yc);
+    }
+    const L=pts[pts.length-1];
+    ctx.lineTo(L.x,L.y);
+  }
+  function drawTube(t,tms){
+    const pts=wobble(t,tms);
+    const par=t.z*24;                            // depth parallax
+    const bl=t.z<0.3?7:(t.z>0.72?5:1.4);         // depth-of-field
+    ctx.save();
+    ctx.translate(ptr.x*par,ptr.y*par);
+    if(CANBLUR)ctx.filter='blur('+bl.toFixed(1)+'px)';
+    let y0=1e9,y1=-1e9;
+    pts.forEach(pp=>{y0=Math.min(y0,pp.y);y1=Math.max(y1,pp.y);});
+    const g=ctx.createLinearGradient(0,y0-t.r,0,y1+t.r);
+    g.addColorStop(0,'#e8b9a2');g.addColorStop(0.42,'#b3705a');g.addColorStop(1,'#562819');
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle=g;ctx.lineWidth=t.r*2;       // body
+    tracePath(pts);ctx.stroke();
+    if(CANBLUR)ctx.filter='blur('+Math.max(bl*0.45,0.5).toFixed(1)+'px)';
+    ctx.save();                                  // glossy streaks
+    ctx.translate(0,-t.r*0.42);
+    ctx.strokeStyle='rgba(240,208,188,'+(0.16+t.z*0.12).toFixed(2)+')';ctx.lineWidth=t.r*0.5;
+    tracePath(pts);ctx.stroke();
+    ctx.translate(0,-t.r*0.14);
+    ctx.strokeStyle='rgba(255,234,220,'+(0.10+t.z*0.10).toFixed(2)+')';ctx.lineWidth=t.r*0.16;
+    tracePath(pts);ctx.stroke();
+    ctx.restore();
+    ctx.save();                                  // underside shadow
+    ctx.translate(0,t.r*0.5);
+    ctx.strokeStyle='rgba(8,5,3,0.28)';ctx.lineWidth=t.r*0.6;
+    tracePath(pts);ctx.stroke();
+    ctx.restore();
+    ctx.filter='none';
+    ctx.restore();
+  }
+  function draw(tms){
     ctx.clearRect(0,0,W,H);
-    ctx.lineWidth=1;
-    for(let i=0;i<drops.length;i++)for(let j=i+1;j<drops.length;j++){
-      const a=drops[i],b=drops[j],ds=Math.hypot(a.x-b.x,a.y-b.y);
-      if(ds<74){ctx.strokeStyle='rgba(255,77,94,'+(0.07*(1-ds/74)).toFixed(3)+')';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-    }
-    for(const d of drops){
-      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.283);
-      ctx.fillStyle='rgba(255,77,94,'+d.o.toFixed(2)+')';ctx.fill();
-    }
-    for(const p of planets){
-      const g=ctx.createRadialGradient(p.x-p.r*.4,p.y-p.r*.5,1,p.x,p.y,p.r);
-      g.addColorStop(0,'rgba(255,120,130,.95)');g.addColorStop(.55,'rgba(194,31,47,.9)');g.addColorStop(1,'rgba(90,10,20,.85)');
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fillStyle=g;ctx.fill();
-      if(p.ring){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-.5);ctx.strokeStyle='rgba(255,77,94,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,p.r*1.8,p.r*.55,0,0,6.283);ctx.stroke();ctx.restore();}
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r+7,0,6.283);ctx.strokeStyle='rgba(255,77,94,.14)';ctx.lineWidth=1;ctx.stroke();
-    }
+    const bg1=ctx.createRadialGradient(W*0.72,H*0.30,10,W*0.72,H*0.30,Math.max(W,H)*0.55);
+    bg1.addColorStop(0,'rgba(16,44,50,0.55)');bg1.addColorStop(1,'rgba(16,44,50,0)');
+    ctx.fillStyle=bg1;ctx.fillRect(0,0,W,H);
+    const bg2=ctx.createRadialGradient(W*0.18,H*0.78,10,W*0.18,H*0.78,Math.max(W,H)*0.5);
+    bg2.addColorStop(0,'rgba(12,34,40,0.45)');bg2.addColorStop(1,'rgba(12,34,40,0)');
+    ctx.fillStyle=bg2;ctx.fillRect(0,0,W,H);
+    for(const t of tubes)drawTube(t,tms);
   }
-  function loop(){ if(!document.hidden){step();draw();} raf=requestAnimationFrame(loop); }
+  function loop(tms){
+    frames++;
+    const rec=$('recClock');
+    if(rec){
+      const fr=frames%24,s=Math.floor(frames/24)%60,m=Math.floor(frames/1440)%60,h=Math.floor(frames/86400)%24;
+      rec.textContent=pad(h)+':'+pad(m)+':'+pad(s)+':'+pad(fr);
+    }
+    ptr.x+=((ptr.tx*2-1)-ptr.x)*0.045;
+    ptr.y+=((ptr.ty*2-1)-ptr.y)*0.045;
+    if(!document.hidden)draw(tms||0);
+    raf=requestAnimationFrame(loop);
+  }
   function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-  cv.addEventListener('pointerdown',e=>{
-    const p=pos(e);ptr.x=p.x;ptr.y=p.y;ptr.down=true;ptr.grab=-1;
-    planets.forEach((pl,i)=>{if(Math.hypot(pl.x-p.x,pl.y-p.y)<pl.r+16)ptr.grab=i});
-    if(ptr.grab<0){for(let k=0;k<7;k++)drops.push({x:p.x,y:p.y,vx:(Math.random()-.5)*2.6,vy:(Math.random()-.5)*2.6,r:1.4+Math.random()*2.6,o:.85,home:-1});if(drops.length>60)drops.splice(0,drops.length-60);}
-  });
-  cv.addEventListener('pointermove',e=>{const p=pos(e);ptr.x=p.x;ptr.y=p.y;if(ptr.grab>=0){planets[ptr.grab].x=p.x;planets[ptr.grab].y=p.y;}});
-  window.addEventListener('pointerup',()=>{ptr.down=false;ptr.grab=-1});
-  cv.addEventListener('pointerleave',()=>{ptr.down=false;ptr.grab=-1});
+  cv.addEventListener('pointermove',e=>{const p=pos(e);ptr.tx=p.x/Math.max(W,1);ptr.ty=p.y/Math.max(H,1);ptr.px=p.x;ptr.py=p.y;});
+  cv.addEventListener('pointerdown',e=>{const p=pos(e);ptr.down=true;ptr.px=p.x;ptr.py=p.y;});
+  window.addEventListener('pointerup',()=>{ptr.down=false});
+  cv.addEventListener('pointerleave',()=>{ptr.tx=0.5;ptr.ty=0.5;ptr.down=false});
   window.addEventListener('resize',()=>{clearTimeout(resize._t);resize._t=setTimeout(resize,120)});
-  resize();loop();
+  resize();
+  if(RM){draw(0);}else{raf=requestAnimationFrame(loop);}
 })();
 
 /* ============================================================
