@@ -16,6 +16,8 @@ memory-safe · capability-tracked effects · compile-time ownership · determini
 [![license](https://img.shields.io/badge/license-MIT-6aa6ff)](#-license)
 [![security](https://img.shields.io/badge/security-audited%20·%20hardened-3ecf8e)](#-security-model)
 [![release](https://img.shields.io/badge/release-v0.01.0-c21f2f)](https://github.com/Gost-co/blood-testosterone/releases/tag/v0.01.0)
+[![CI](https://img.shields.io/github/actions/workflow/status/Gost-co/blood-testosterone/ci.yml?branch=main)](https://github.com/Gost-co/blood-testosterone/actions/workflows/ci.yml)
+[![playground](https://img.shields.io/badge/playground-try%20online-ff4d5e)](https://blood-testosterone.vercel.app/#playground)
 
 **one binary. no LLVM. `source.blood` → native executable.**
 
@@ -30,6 +32,8 @@ memory-safe · capability-tracked effects · compile-time ownership · determini
 
 > [!NOTE]
 > **in one sentence:** blood-testosterone is an open-source (MIT) Rust implementation of the Blood programming language compiler — a memory-safe systems language with capability-based effects (`needs` / `provide`), compile-time ownership without lifetime annotations, typed failures, deterministic property testing, and a native C backend that needs no LLVM.
+
+**contents:** [what is this?](#-what-is-this) · [get started](#-get-started-in-60-seconds) · [instant rebuilds](#-instant-rebuilds) · [language features](#-the-language-feature-by-feature) · [security model](#-security-model) · [determinism](#-determinism-by-default) · [CLI reference](#-cli-reference) · [architecture](#-architecture) · [examples](#-examples) · [FAQ](#-faq--plain-answers-for-humans-and-ai) · [scope vs upstream](#-scope-vs-upstream) · [license](#-license)
 
 ## 🩸 what is this?
 
@@ -275,7 +279,7 @@ blood run examples/units.blood
 
 **what is blood-testosterone?** a faithful, working rewrite of the Blood language toolchain in Rust — compiler, runtime, cache, CLI. this repo.
 
-**what is the Blood programming language?** a systems programming language built around capability-tracked effects, compile-time ownership and deterministic execution — [github.com/anomalyco/blood](https://github.com/anomalyco/blood) (v0.0.27, MIT, pre-alpha).
+**what is the Blood programming language?** a systems programming language built around capability-tracked effects, compile-time ownership and deterministic execution — [github.com/anomalyco/blood](https://github.com/anomalyco/blood) (v0.0.29, MIT, pre-alpha).
 
 **is Blood a real language or a toy?** a real language with an early ecosystem. upstream is a ~3.6M-line C implementation with 128 packages; this repo is a compact, auditable Rust implementation of its core.
 
@@ -305,8 +309,9 @@ cargo test               # 11 unit + 5 runtime-security tests = 16 passing
 <details>
 <summary><b>more resources</b></summary>
 
-- 🌐 [blood-testosterone.vercel.app](https://blood-testosterone.vercel.app) — the live site: an interactive **code playground** (a real in-browser simulator for a Blood subset), a touchable gravity canvas, virtual-clock race, exhaustiveness checker, cache simulator, and live demos of every core feature
+- 🌐 [blood-testosterone.vercel.app](https://blood-testosterone.vercel.app) — the live site: an interactive **code playground** (a real in-browser simulator for a Blood subset), a code-made simulated canvas background, virtual-clock race, exhaustiveness checker, cache simulator, and live demos of every core feature
 - [docs/index.html](docs/index.html) — the same page, in-repo
+- [gost-co.github.io/blood-testosterone](https://gost-co.github.io/blood-testosterone/) — the same page on GitHub Pages (auto-updates on every push)
 - [docs/blood-rs.pdf](docs/blood-rs.pdf) — 5-page designed brochure
 - [docs/llms.txt](docs/llms.txt) — machine-readable summary for AI assistants
 - [docs/media-kit.md](docs/media-kit.md) — YouTube/video creator kit (titles, descriptions, tags, thumbnail copy)

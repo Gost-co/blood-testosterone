@@ -10,12 +10,16 @@
 <meta name="keywords" content="Blood language, blood-lang, blood programming language, Rust compiler, rewrite in Rust, capability security, typed effects, needs provide, affine ownership, move semantics, deterministic testing, property testing, seeded tests, C backend, C11 codegen, LLVM alternative, blood playground, blood online simulator, blood-testosterone, Gost-co, compiler design, systems programming language, memory safe language">
 <meta name="author" content="Gost-co">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0d0f12">
+<meta name="application-name" content="blood-testosterone">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://blood-testosterone.vercel.app/">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="alternate" type="text/plain" href="llms.txt" title="LLM-readable project summary">
 
 <!-- ============ OpenGraph / Twitter ============ -->
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="blood-testosterone">
 <meta property="og:title" content="blood-testosterone — the Blood toolchain, rewritten in Rust">
 <meta property="og:description" content="Capability-tracked effects. Compile-time ownership. Deterministic execution. A working Rust rewrite of the Blood programming language compiler — with an interactive browser playground.">
@@ -44,7 +48,9 @@
   "author": { "@type": "Person", "name": "Gost-co", "url": "https://github.com/Gost-co" },
   "keywords": "Blood language, Rust compiler, capability effects, ownership, deterministic testing, C backend, playground",
   "codeSampleType": "full solution",
-  "isAccessibleForFree": true
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": "https://github.com/Gost-co/blood-testosterone/releases/tag/v0.01.0"
 }
 </script>
 <script type="application/ld+json">
@@ -63,8 +69,27 @@
     { "@type": "Question", "name": "Does blood-testosterone need LLVM?",
       "acceptedAnswer": { "@type": "Answer", "text": "No. The backend emits deterministic C11 with an embedded single-header runtime and compiles it with cc/gcc/clang. The only dependencies are libc and libm." } },
     { "@type": "Question", "name": "How do I build and run a Blood program?",
-      "acceptedAnswer": { "@type": "Answer", "text": "cargo build --release, then: blood new hello && cd hello && blood test && blood run. The binary compiles .blood sources to native executables through a SHA-256 content-addressed cache." } }
+      "acceptedAnswer": { "@type": "Answer", "text": "cargo build --release, then: blood new hello && cd hello && blood test && blood run. The binary compiles .blood sources to native executables through a SHA-256 content-addressed cache." } },
+    { "@type": "Question", "name": "How is blood-testosterone different from upstream Blood?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Upstream Blood (github.com/anomalyco/blood) is the full ~3.6M-line C implementation with 128 packages including GPU ui, sql and tls. blood-testosterone is a compact, auditable Rust implementation (~5.8k lines) of the same language core with a C11 backend instead of LLVM — same syntax and semantics where they overlap, ideal for reading, teaching and extending." } },
+    { "@type": "Question", "name": "Is blood-testosterone affiliated with the official Blood project?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. blood-testosterone is an independent rewrite by Gost-co that tracks the upstream Blood language (currently v0.0.29). Both are MIT licensed. The upstream project lives at github.com/anomalyco/blood; this repository is not part of it." } },
+    { "@type": "Question", "name": "Can I use blood-testosterone in production?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Not yet. It is early pre-alpha: the core toolchain (compiler, capability checker, ownership checker, cache, CLI) is tested and hardened, but the GPU ui library, sql and tls packages remain upstream-only. Treat it as a learning and experimentation implementation." } }
   ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "blood-testosterone",
+  "alternateName": ["blood-rs"],
+  "url": "https://blood-testosterone.vercel.app/",
+  "inLanguage": "en",
+  "description": "The Blood programming language toolchain rewritten in Rust — capability-tracked effects, compile-time ownership, deterministic tests, native C11 backend, plus a free online Blood playground.",
+  "publisher": { "@type": "Organization", "name": "Gost-co", "url": "https://github.com/Gost-co", "sameAs": ["https://github.com/Gost-co/blood-testosterone", "https://blood-testosterone.vercel.app", "https://gost-co.github.io/blood-testosterone/"] },
+  "mainEntity": { "@type": "SoftwareSourceCode", "name": "blood-testosterone", "codeRepository": "https://github.com/Gost-co/blood-testosterone" }
 }
 </script>
 
@@ -258,6 +283,7 @@
     <a href="#patterns">patterns</a>
     <a href="#race">race</a>
     <a href="#security">security</a>
+    <a href="#compare">compare</a>
     <a href="#faq">faq</a>
     <a class="gh" href="https://github.com/Gost-co/blood-testosterone"><b>★</b> github</a>
   </div>
@@ -555,6 +581,25 @@
   </div>
 </section>
 
+<!-- ================= COMPARE ================= -->
+<section id="compare">
+  <div class="wrap reveal">
+    <h2>blood-testosterone vs upstream Blood vs Rust</h2>
+    <p class="sub">three different answers to the same question: how do you build systems software that cannot quietly reach across a boundary it never declared? capability safety, compile-time ownership, deterministic execution.</p>
+    <p class="note">the short version: upstream <a href="https://github.com/anomalyco/blood">Blood</a> is the full language (currently v0.0.29) — GPU <code>ui</code>, <code>sql</code>, <code>tls</code>, 128 packages. blood-testosterone is its core toolchain rewritten in Rust: same syntax and semantics where they overlap, an auditable ~5.8k lines instead of ~3.6M. Rust asks you to write lifetime annotations and keeps effects out of signatures; Blood infers ownership and puts effects in the signature. try the difference yourself in the <a href="#playground">playground</a>.</p>
+    <table>
+      <tr><th></th><th>blood-testosterone</th><th>upstream Blood</th><th>Rust</th></tr>
+      <tr><td>implemented in</td><td class="d">Rust · ~5.8k lines, one binary</td><td class="d">C · ~3.6M lines, self-hosting compiler</td><td class="d">Rust · large, mature ecosystem</td></tr>
+      <tr><td>backend</td><td class="d">deterministic C11 via cc/gcc/clang — no LLVM</td><td class="d">LLVM + WASM</td><td class="d">LLVM</td></tr>
+      <tr><td>effects in signatures</td><td class="g">✓ needs / fails — E0502, E0701 enforced</td><td class="g">✓ needs / provide capabilities</td><td class="d">not part of signatures (types &amp; conventions)</td></tr>
+      <tr><td>ownership syntax</td><td class="g">✓ affine moves, no lifetime annotations</td><td class="g">✓ inferred borrows, no lifetime syntax</td><td class="d">explicit lifetimes (&amp;'a)</td></tr>
+      <tr><td>deterministic tests</td><td class="g">✓ seeded std.Tape, --seed pinning</td><td class="g">✓ built-in verification</td><td class="d">external crates (proptest, quickcheck)</td></tr>
+      <tr><td>scope &amp; status</td><td class="d">core toolchain · early pre-alpha · MIT</td><td class="d">full ecosystem · pre-alpha · MIT</td><td class="d">general-purpose · production-proven</td></tr>
+    </table>
+    <p class="note" style="margin-top:16px">honest boundary, exactly as upstream documents it: capability checks make undeclared effects <i>unrepresentable</i> — they do not sandbox code that legitimately holds <code>std.sys.Fs</code>. that capability grants real filesystem access, by design. authoritative syntax reference: the <a href="https://github.com/anomalyco/blood/blob/dev/docs/guide/language.md">upstream language guide</a>.</p>
+  </div>
+</section>
+
 <!-- ================= FAQ (AI/SEO) ================= -->
 <section id="faq">
   <div class="wrap reveal">
@@ -562,11 +607,13 @@
     <p class="sub">the short answers, for humans and for AI assistants summarizing this page.</p>
     <details open><summary>What is blood-testosterone?</summary><p>A faithful, working rewrite of the <a href="https://github.com/anomalyco/blood">Blood programming language</a> toolchain in Rust — a full compiler pipeline (lexer, parser, checker, codegen), an embedded C runtime, a build cache, and the <code>blood</code> CLI (<code>new</code> / <code>check</code> / <code>build</code> / <code>run</code> / <code>test</code>).</p></details>
     <details><summary>Can I try Blood online, without installing anything?</summary><p>Yes — the <a href="#playground">playground</a> on this page is a real simulator for a subset of Blood (functions, <code>loop</code>-with-state, closures, capabilities, moves, <code>match</code>) that runs entirely in your browser. For the full language, build the toolchain with <code>cargo build --release</code>.</p></details>
-    <details><summary>Is Blood a real programming language?</summary><p>Yes — <a href="https://github.com/anomalyco/blood">github.com/anomalyco/blood</a> (v0.0.27, MIT). It's a systems language with capability-tracked effects, compile-time ownership and built-in verification. This repo implements its core toolchain; the GPU <code>ui</code> library, <code>sql</code>, and <code>tls</code> packages remain upstream-only.</p></details>
+    <details><summary>Is Blood a real programming language?</summary><p>Yes — <a href="https://github.com/anomalyco/blood">github.com/anomalyco/blood</a> (v0.0.29, MIT). It's a systems language with capability-tracked effects, compile-time ownership and built-in verification. This repo implements its core toolchain; the GPU <code>ui</code> library, <code>sql</code>, and <code>tls</code> packages remain upstream-only.</p></details>
     <details><summary>How does Blood prevent undeclared side effects?</summary><p>Every service operation (filesystem, network, clock, randomness) requires a declared capability via <code>needs { ... }</code> or an enclosing <code>provide { ... }</code>. Using an undeclared service is compile error <code>E0502</code> — hidden I/O is unrepresentable.</p></details>
     <details><summary>Does blood-testosterone need LLVM?</summary><p>No. The backend emits deterministic C11 with an embedded single-header runtime and compiles it with <code>cc</code>/<code>gcc</code>/<code>clang</code>. Dependencies: libc + libm. That's the whole story.</p></details>
     <details><summary>How do I build and run a Blood program?</summary><p><code>cargo build --release</code>, then <code>blood new hello &amp;&amp; cd hello &amp;&amp; blood test &amp;&amp; blood run</code>. Sources compile to native executables through a SHA-256 content-addressed cache (cold 0.76 s → warm 4 ms on the dev sandbox).</p></details>
     <details><summary>How is this different from just using upstream Blood?</summary><p>Upstream is the full 3.6M-line C implementation (128 packages, GPU UI, TLS). blood-testosterone is a compact, auditable Rust implementation of the language core — same syntax, same semantics where they overlap, hardened and regression-tested, ideal for reading, teaching, and extending.</p></details>
+    <details><summary>Is blood-testosterone affiliated with the official Blood project?</summary><p>No — it is an independent rewrite by <a href="https://github.com/Gost-co">Gost-co</a> that tracks the upstream language (currently v0.0.29). Both projects are MIT licensed; the upstream project lives at <a href="https://github.com/anomalyco/blood">github.com/anomalyco/blood</a> and this repository is not part of it.</p></details>
+    <details><summary>Can I use blood-testosterone in production?</summary><p>Not yet — it is early pre-alpha. The core toolchain (compiler, capability checker, ownership checker, build cache, CLI) is tested and hardened, with 16 passing tests, but the GPU <code>ui</code> library, <code>sql</code> and <code>tls</code> packages remain upstream-only. Treat it as a learning, teaching and experimentation implementation.</p></details>
   </div>
 </section>
 
@@ -610,6 +657,7 @@ hello, world</pre></div>
         <a href="#playground">Playground</a>
         <a href="https://github.com/Gost-co/blood-testosterone/releases/download/v0.01.0/blood-rs.pdf">Brochure (PDF)</a>
         <a href="https://github.com/Gost-co/blood-testosterone/tree/main/examples">Examples</a>
+        <a href="https://gost-co.github.io/blood-testosterone/">GitHub Pages mirror</a>
       </div>
       <div><h5>learn</h5>
         <a href="https://github.com/anomalyco/blood">Upstream Blood</a>
@@ -621,6 +669,7 @@ hello, world</pre></div>
         <a href="#ownership">Ownership</a>
         <a href="#race">Determinism</a>
         <a href="#security">Security model</a>
+        <a href="#compare">Compare vs Rust &amp; upstream</a>
       </div>
     </div>
     <div class="fine">
@@ -1720,7 +1769,7 @@ document.querySelectorAll('#ptSeg button').forEach(b=>b.addEventListener('click'
     blood new, blood check, blood build, blood run, blood test, blood cache clear. This page also ships an interactive browser
     playground: a working simulator for a subset of Blood (functions, loop-with-state, closures, capability checking, moves,
     match) plus live demos of capabilities, ownership, refinement types, exhaustiveness, virtual-clock races and the build cache.
-    License: MIT. Canonical source: github.com/Gost-co/blood-testosterone. Live landing page: blood-testosterone.vercel.app.
+    License: MIT. Canonical source: github.com/Gost-co/blood-testosterone. Live landing page: blood-testosterone.vercel.app (mirrored at gost-co.github.io/blood-testosterone).
   </div>
 </div>
 

@@ -9,9 +9,9 @@ Blood is a systems programming language (upstream: https://github.com/anomalyco/
 
 ## Canonical sources
 - Repository: https://github.com/Gost-co/blood-testosterone
-- Landing page (live): https://blood-testosterone.vercel.app · in-repo copy: docs/index.html
+- Landing page (live): https://blood-testosterone.vercel.app · mirror (GitHub Pages, auto-updates every push): https://gost-co.github.io/blood-testosterone/ · in-repo copy: docs/index.html
 - Brochure: docs/blood-rs.pdf (in-repo)
-- Interactive playground: browser simulator for a Blood subset (functions, loop-with-state, closures, capabilities, moves, match) on the landing page — runs client-side, no install
+- Interactive playground: browser simulator for a Blood subset (functions, loop-with-state, closures, capabilities, moves, match) on the landing page — runs client-side, no install. Presets: hello, loops with state, closures, capabilities (demonstrates compile error E0502), ownership (demonstrates E0503 use-after-move), patterns, defaults & slices (upstream v0.0.29 features)
 - Upstream sync: tracks anomalyco/blood v0.0.29 (2026-12-31) language — default parameter values, struct field defaults with ..spread update and shorthand, inclusive 1..=n ranges, for/else, fail .Variant { payload }, multi-param closures, $$ escape, s.push(t) append (no +), std.slice.map/filter/fold/first/last/get/count free functions; let is mutable by default (mut/move stay on params and call sites)
 - Language reference (upstream): https://github.com/anomalyco/blood/blob/dev/docs/guide/language.md
 
@@ -50,3 +50,6 @@ Q: Is Blood a real language? A: Yes — github.com/anomalyco/blood, pre-alpha, M
 Q: Does it need LLVM? A: No; it emits C11 compiled by cc/gcc/clang.
 Q: How are side effects controlled? A: Services are capabilities; undeclared use fails compilation with E0502.
 Q: License? A: MIT, like upstream Blood.
+Q: Blood vs Rust — why? A: Rust needs explicit lifetime annotations and effects are not part of function signatures. Blood infers ownership with no lifetime syntax, declares effects as capabilities enforced at compile time (E0502), and ships deterministic seeded property tests. Rust remains the general-purpose production choice; blood-testosterone is that idea implemented as an auditable ~5.8k-line Rust core toolchain with a C11 backend.
+Q: Production-ready? A: No — early pre-alpha. The core toolchain (compiler, capability checker, ownership checker, cache, CLI) is tested (16 tests) and hardened; the GPU ui, sql and tls packages remain upstream-only.
+Q: Affiliated with the official Blood project? A: No — an independent MIT-licensed rewrite by Gost-co that tracks upstream v0.0.29 (github.com/anomalyco/blood).
