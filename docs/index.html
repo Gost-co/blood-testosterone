@@ -137,6 +137,19 @@
   .hud.br{right:22px;bottom:16px;white-space:pre;text-align:right}
   @media(max-width:860px){.hud{display:none}}
 
+  /* simulator background — code-made canvas field behind the playground */
+  #playground{position:relative;overflow:hidden;isolation:isolate;
+    background:radial-gradient(900px 520px at 82% 8%, rgba(16,44,50,.50), transparent 62%),
+               radial-gradient(760px 520px at 8% 92%, rgba(80,32,22,.28), transparent 60%),
+               linear-gradient(180deg,#0d1116 0%, #0b0f13 100%)}
+  #simSky{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none}
+  #playground .wrap{position:relative;z-index:1}
+  #playground h2,#playground .sub,#playground .note{text-shadow:0 1px 14px rgba(0,0,0,.55)}
+  .sim-corner{position:absolute;z-index:2;pointer-events:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(216,158,136,.55);line-height:1.9}
+  .sim-corner.tl{left:22px;top:16px}
+  .sim-corner.tr{right:22px;top:16px;text-align:right}
+  @media(max-width:860px){.sim-corner{display:none}}
+
   /* demo frame (blood-lang.org style: demo on top, code under) */
   .demo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
   .demo .label{font-family:var(--mono);font-size:12px;color:var(--faint);margin-bottom:14px}
@@ -298,10 +311,13 @@ rec    <span id="recClock">00:00:00:00</span></div>
 
 <!-- ================= PLAYGROUND ================= -->
 <section id="playground">
+  <canvas id="simSky" aria-hidden="true"></canvas>
+  <div class="sim-corner tl">simulator — code-made background<br>canvas · seed <span id="simSeed">7</span> · no images</div>
+  <div class="sim-corner tr">blood/rs playground<br>grid · lanes · conduits</div>
   <div class="wrap reveal">
     <h2>the playground</h2>
     <p class="sub">a real simulator for a subset of Blood, running entirely in your browser — functions with default arguments, <code>loop</code>-with-state, closures, capabilities, moves, <code>match</code> and <code>1..=n</code> ranges. edit the code and press <b>Run</b> (or Ctrl+Enter). everything below actually executes.</p>
-    <p class="note">no server, no install — the same pipeline concepts the real compiler enforces, miniaturized. the real toolchain compiles this to a native binary via C; here a tiny interpreter runs it for you.</p>
+    <p class="note">no server, no install — the same pipeline concepts the real compiler enforces, miniaturized. the real toolchain compiles this to a native binary via C; here a tiny interpreter runs it for you. the background behind this simulator is also code-made — canvas grid, flowing lanes and soft conduits, seed 7, no images.</p>
     <div class="sp-tabs" id="spTabs"></div>
     <div class="sp-run">
       <button class="btn primary" id="spRun">▶ Run</button>
@@ -861,6 +877,148 @@ document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
   window.addEventListener('resize',()=>{clearTimeout(resize._t);resize._t=setTimeout(resize,120)});
   resize();
   if(RM){renderAll(0);}else{raf=requestAnimationFrame(loop);}
+})();
+
+/* ============================================================
+   SIMULATOR BACKGROUND — code-made canvas field behind the
+   playground/simulator section (no images): blueprint grid,
+   soft teal/copper pools, drifting conduit curves, cells
+   flowing along lanes, bokeh dust; deterministic mulberry32
+   seed 7, every position a pure function of time + pointer
+   parallax; animates only while the section is on screen;
+   prefers-reduced-motion draws a single static frame.
+============================================================ */
+(function(){
+  const cv=$('simSky'); if(!cv||!cv.getContext)return;
+  const ctx=cv.getContext('2d');
+  const sec=$('playground'); if(!sec)return;
+  const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seedEl=$('simSeed'); if(seedEl)seedEl.textContent='7';
+  let W=0,H=0,DPR=1,raf=null,running=false,rnd=mulberry32(7),_spr=null;
+  let lanes=[],tubes=[],dust=[],cells=[];
+  const ptr={tx:0,ty:0,x:0,y:0};
+  function trace(x,pts){
+    x.beginPath();x.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length-1;i++){
+      x.quadraticCurveTo(pts[i].x,pts[i].y,(pts[i].x+pts[i+1].x)/2,(pts[i].y+pts[i+1].y)/2);
+    }
+    x.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
+  }
+  function init(){
+    lanes=[];
+    for(let i=0;i<5;i++)lanes.push(H*(0.16+i*0.18)+(rnd()-0.5)*24);
+    tubes=[];
+    [[20,0.18],[32,0.34],[15,0.74],[42,0.56]].forEach(d=>{
+      const pts=[],NP=5,yb=H*d[1];
+      for(let i=0;i<NP;i++)pts.push({x:W*-0.12+(i/(NP-1))*W*1.24,y:yb+(rnd()-0.5)*H*0.32});
+      tubes.push({pts:pts,r:d[0]*(W<700?0.65:1),ph:rnd()*6.283,amp:6+rnd()*12,sp:0.00008+rnd()*0.00012,a:0.07+rnd()*0.08});
+    });
+    cells=[];
+    lanes.forEach((yy,li)=>{
+      const n=10+((rnd()*6)|0);
+      for(let i=0;i<n;i++)cells.push({li:li,x:rnd(),yOff:(rnd()-0.5)*16,r:2.5+rnd()*5.5,sp:0.000012+rnd()*0.000030,ph:rnd()*6.283,a:0.22+rnd()*0.45});
+    });
+    dust=[];
+    for(let i=0;i<26;i++)dust.push({x:rnd(),y:rnd(),r:8+rnd()*24,ph:rnd()*6.283,sp:0.00004+rnd()*0.00008,o:0.04+rnd()*0.07});
+  }
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,1.5);
+    W=cv.clientWidth||sec.clientWidth||0;H=cv.clientHeight||sec.clientHeight||0;
+    if(!W||!H)return;
+    cv.width=Math.max(1,Math.round(W*DPR));cv.height=Math.max(1,Math.round(H*DPR));
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    rnd=mulberry32(7);init();
+    if(RM)draw(0);
+  }
+  function pool(cx,cy,r,col){
+    const g=ctx.createRadialGradient(cx,cy,4,cx,cy,r);
+    g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  }
+  function dustSprite(){
+    if(_spr)return _spr;
+    const c=document.createElement('canvas');c.width=c.height=64;
+    const x=c.getContext('2d'),g=x.createRadialGradient(32,32,1,32,32,31);
+    g.addColorStop(0,'rgba(240,190,164,0.9)');g.addColorStop(0.45,'rgba(214,142,116,0.45)');g.addColorStop(1,'rgba(214,142,116,0)');
+    x.fillStyle=g;x.fillRect(0,0,64,64);_spr=c;return c;
+  }
+  function draw(tms){
+    if(!W||!H)return;
+    ctx.clearRect(0,0,W,H);
+    ctx.lineWidth=1;
+    for(let gx=0.5;gx<W;gx+=44){                       // blueprint grid
+      ctx.strokeStyle=(Math.round(gx)%220===0)?'rgba(180,210,215,0.07)':'rgba(180,210,215,0.032)';
+      ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();
+    }
+    for(let gy=0.5;gy<H;gy+=44){
+      ctx.strokeStyle=(Math.round(gy)%220===0)?'rgba(180,210,215,0.07)':'rgba(180,210,215,0.032)';
+      ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();
+    }
+    pool(W*0.78+ptr.x*12,H*0.18+ptr.y*8,Math.max(W,H)*0.42,'rgba(20,58,66,0.50)');
+    pool(W*0.12-ptr.x*10,H*0.88-ptr.y*8,Math.max(W,H)*0.38,'rgba(110,52,34,0.30)');
+    pool(W*0.45,H*0.55,Math.max(W,H)*0.30,'rgba(18,40,48,0.32)');
+    ctx.lineCap='round';ctx.lineJoin='round';
+    tubes.forEach(tb=>{                                // soft conduits
+      const pts=tb.pts.map((p,i)=>({
+        x:p.x+Math.sin(tms*tb.sp+tb.ph+i*1.8)*tb.amp+ptr.x*8,
+        y:p.y+Math.cos(tms*tb.sp*0.85+tb.ph+i*1.2)*tb.amp*0.8+ptr.y*6
+      }));
+      let y0=1e9,y1=-1e9;
+      pts.forEach(p=>{y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);});
+      const g=ctx.createLinearGradient(0,y0-tb.r,0,y1+tb.r);
+      g.addColorStop(0,'rgba(238,195,171,'+tb.a.toFixed(3)+')');
+      g.addColorStop(0.5,'rgba(179,112,90,'+tb.a.toFixed(3)+')');
+      g.addColorStop(1,'rgba(74,32,19,'+tb.a.toFixed(3)+')');
+      ctx.strokeStyle='rgba(214,142,116,'+(tb.a*0.5).toFixed(3)+')';ctx.lineWidth=tb.r*2.7;trace(ctx,pts);ctx.stroke();
+      ctx.strokeStyle=g;ctx.lineWidth=tb.r*2;trace(ctx,pts);ctx.stroke();
+      ctx.save();ctx.translate(0,-tb.r*0.28);
+      ctx.strokeStyle='rgba(255,240,226,'+(tb.a*0.85).toFixed(3)+')';ctx.lineWidth=tb.r*0.22;trace(ctx,pts);ctx.stroke();ctx.restore();
+    });
+    ctx.setLineDash([2,10]);                           // flowing lanes
+    ctx.strokeStyle='rgba(216,158,136,0.10)';ctx.lineWidth=1;
+    lanes.forEach(yy=>{
+      ctx.beginPath();ctx.moveTo(0,yy+ptr.y*4);ctx.lineTo(W,yy+ptr.y*4);ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    const span=W+120;
+    cells.forEach(c=>{                                 // cells drifting along lanes
+      const x=(((c.x*span+tms*c.sp*span)%span)+span)%span-60;
+      const y=lanes[c.li]+c.yOff+Math.sin(tms*0.001+c.ph)*2+ptr.y*4;
+      const baseR=c.r*(0.8+0.2*Math.sin(tms*0.002+c.ph));
+      for(let k=2;k>=0;k--){
+        const rr=baseR*(1-k*0.18);
+        ctx.fillStyle='rgba(232,130,105,'+(c.a*(k===0?1:0.32)).toFixed(3)+')';
+        ctx.beginPath();ctx.ellipse(x-k*14,y,rr*1.35,rr,0.2,0,6.283);ctx.fill();
+      }
+      ctx.fillStyle='rgba(255,236,220,'+(c.a*0.65).toFixed(3)+')';
+      ctx.beginPath();ctx.ellipse(x-baseR*0.3,y-baseR*0.3,baseR*0.5,baseR*0.3,0.2,0,6.283);ctx.fill();
+    });
+    const spr=dustSprite();                            // bokeh dust
+    dust.forEach(d=>{
+      const dx=(d.x+Math.sin(tms*d.sp+d.ph)*0.02)*W+ptr.x*14;
+      const dy=(d.y+Math.cos(tms*d.sp*0.9+d.ph)*0.02)*H+ptr.y*10;
+      ctx.globalAlpha=Math.max(0,Math.min(1,d.o*(0.75+0.25*Math.sin(tms*0.001+d.ph))));
+      ctx.drawImage(spr,dx-d.r,dy-d.r,d.r*2,d.r*2);
+    });
+    ctx.globalAlpha=1;
+  }
+  function frame(tms){
+    ptr.x+=(ptr.tx-ptr.x)*0.05;ptr.y+=(ptr.ty-ptr.y)*0.05;
+    if(!document.hidden)draw(tms||0);
+    if(running)raf=requestAnimationFrame(frame);
+  }
+  function start(){if(RM||running)return;running=true;raf=requestAnimationFrame(frame);}
+  function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=null;}
+  sec.addEventListener('pointermove',e=>{
+    const r=sec.getBoundingClientRect();if(!r.width||!r.height)return;
+    ptr.tx=((e.clientX-r.left)/r.width-0.5)*2;ptr.ty=((e.clientY-r.top)/r.height-0.5)*2;
+  });
+  window.addEventListener('resize',()=>{clearTimeout(resize._t);resize._t=setTimeout(resize,120)});
+  resize();
+  if(RM){draw(0);}
+  else if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)start();else stop();});},{rootMargin:'120px'}).observe(sec);
+  }else start();
 })();
 
 /* ============================================================
