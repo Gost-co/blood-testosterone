@@ -482,11 +482,17 @@ impl<'a> Codegen<'a> {
                 }
                 let name = path.join(".");
                 let names: Vec<String> = self.struct_field_names(&name, fields);
+                // Fields omitted and not covered by a spread take their declared defaults (v0.0.29).
+                let defaults: Vec<(String, crate::ast::Expr)> = self.res.structs.get(&name).map(|s| {
+                    s.def.fields.iter().filter_map(|f| f.default.clone().map(|e| (f.name.clone(), e))).collect()
+                }).unwrap_or_default();
                 let args: Vec<String> = names.iter().map(|fname| {
                     if let Some((_, expr)) = fields.iter().find(|(n, _)| n == fname) {
                         self.gen_expr(expr, None)
                     } else if let Some(sp) = spread {
                         format!("b_field_by_name({}, {})", self.gen_expr(sp, None), cquote(fname))
+                    } else if let Some((_, de)) = defaults.iter().find(|(n, _)| n == fname) {
+                        self.gen_expr(de, None)
                     } else {
                         "b_unit()".into()
                     }
@@ -650,6 +656,25 @@ impl<'a> Codegen<'a> {
                 "std.slice.new" => Some(format!("b_vec_filled({}, {})",
                     arg_exprs.first().cloned().unwrap_or_else(|| "b_int(0)".into()),
                     arg_exprs.get(1).cloned().unwrap_or_else(|| "b_unit()".into()))),
+                // std.slice free functions (upstream v0.0.29)
+                "std.slice.get" => Some(format!("b_vec_get_cloned({}, {})",
+                    arg_exprs.first().cloned().unwrap_or_else(|| "b_vec_empty()".into()),
+                    arg_exprs.get(1).cloned().unwrap_or_else(|| "b_int(0)".into()))),
+                "std.slice.first" => Some(format!("b_vec_first({})", arg_exprs.first().cloned().unwrap_or_else(|| "b_vec_empty()".into()))),
+                "std.slice.last" => Some(format!("b_vec_last({})", arg_exprs.first().cloned().unwrap_or_else(|| "b_vec_empty()".into()))),
+                "std.slice.count" => Some(format!("b_len(b_vec_filter({}, {}))",
+                    arg_exprs.first().cloned().unwrap_or_else(|| "b_vec_empty()".into()),
+                    arg_exprs.get(1).cloned().unwrap_or_else(|| "b_unit()".into()))),
+                "std.slice.map" => Some(format!("b_vec_map({}, {})",
+                    arg_exprs.first().cloned().unwrap_or_else(|| "b_vec_empty()".into()),
+                    arg_exprs.get(1).cloned().unwrap_or_else(|| "b_unit()".into()))),
+                "std.slice.filter" => Some(format!("b_vec_filter({}, {})",
+                    arg_exprs.first().cloned().unwrap_or_else(|| "b_vec_empty()".into()),
+                    arg_exprs.get(1).cloned().unwrap_or_else(|| "b_unit()".into()))),
+                "std.slice.fold" => Some(format!("b_vec_fold({}, {}, {})",
+                    arg_exprs.first().cloned().unwrap_or_else(|| "b_vec_empty()".into()),
+                    arg_exprs.get(1).cloned().unwrap_or_else(|| "b_unit()".into()),
+                    arg_exprs.get(2).cloned().unwrap_or_else(|| "b_unit()".into()))),
                 "std.time.millis" => Some("b_time_millis()".into()),
                 "std.tasks.sleep" => Some(format!("b_sleep({})", arg_exprs.first().cloned().unwrap_or_else(|| "b_int(0)".into()))),
                 "std.Tape.pick" => Some(format!("b_tape_pick({})", arg_exprs.first().cloned().unwrap_or_else(|| "b_int(1000)".into()))),
@@ -660,7 +685,13 @@ impl<'a> Codegen<'a> {
             };
             if let Some(b) = builtin { return b; }
             if self.res.fns.contains_key(&path) {
-                return format!("blood_fn_{}((BVal[]){{{}}}, {})", mangle(&path), arg_exprs.join(", "), arg_exprs.len());
+                // Fill omitted trailing arguments from parameter defaults (v0.0.29).
+                let defs: Vec<crate::ast::Expr> = self.res.fns.get(&path).map(|info| {
+                    info.def.params.iter().skip(arg_exprs.len()).filter_map(|p| p.default.clone()).collect()
+                }).unwrap_or_default();
+                let mut all = arg_exprs;
+                for d in &defs { all.push(self.gen_expr(d, None)); }
+                return format!("blood_fn_{}((BVal[]){{{}}}, {})", mangle(&path), all.join(", "), all.len());
             }
             // Unknown service or generic function call: no-op.
             let _ = expected;
@@ -681,12 +712,17 @@ impl<'a> Codegen<'a> {
             if self.res.fns.contains_key(&key) {
                 let mut all = vec![r];
                 all.extend(arg_exprs);
+                // Fill omitted trailing arguments from parameter defaults (v0.0.29).
+                let defs: Vec<crate::ast::Expr> = self.res.fns.get(&key).map(|info| {
+                    info.def.params.iter().skip(all.len()).filter_map(|p| p.default.clone()).collect()
+                }).unwrap_or_default();
+                for d in &defs { all.push(self.gen_expr(d, None)); }
                 return format!("blood_fn_{}((BVal[]){{{}}}, {})", mangle(&key), all.join(", "), all.len());
             }
         }
         match name {
             "len" => format!("b_len({})", r),
-            "push" => format!("b_vec_push({}, {})", r, a0()),
+            "push" => format!("b_push({}, {})", r, a0()),
             "sort" => format!("b_vec_sort({})", r),
             "retain" => format!("b_vec_retain({}, {})", r, a0()),
             "filter" => format!("b_vec_filter({}, {})", r, a0()),
@@ -897,21 +933,24 @@ impl<'a> Codegen<'a> {
             Expr::Range { start, end, inclusive, .. } => {
                 let s = self.fresh();
                 let e = self.fresh();
-                let incr = if *inclusive {
-                    // Avoid signed-overflow UB when the range ends at INT64_MAX.
-                    format!("if ({} == INT64_MAX) {{ break; }} {}++", cv, cv)
+                let cnt = self.fresh();
+                let start_c = self.gen_expr(start.as_ref(), None);
+                let end_c = self.gen_expr(end.as_ref(), None);
+                if *inclusive {
+                    // Inclusive `..=` rewritten as a guarded exclusive loop so `cnt++`
+                    // can never overflow at INT64_MAX (UB) and `continue` stays safe.
+                    format!("BVal {s} = {start_c};\nBVal {e} = {end_c};\nBVal {it_t} = b_unit();\nfor (int64_t {cnt} = ({s}.kind == BV_INT ? {s}.as.i : 0); {cnt} < ({e}.kind == BV_INT ? ({e}.as.i == INT64_MAX ? INT64_MAX : {e}.as.i + 1) : 0); {cnt}++) {{\n{cv} = b_int({cnt});\n{body}\n}}",
+                        it_t = it_t, cnt = cnt, cv = cv, body = indent(&body_code, 2))
                 } else {
-                    format!("{}++", cv)
-                };
-                format!("BVal {} = {};\nBVal {} = {};\nBVal {} = b_unit();\nfor (int64_t {} = {}; {} {} {}; {}) {{\n{} = b_int({});\n{}\n}}",
-                    s, self.gen_expr(start.as_ref(), None), e, self.gen_expr(end.as_ref(), None), it_t,
-                    cv, s, cv, if *inclusive { "<=" } else { "<" }, e, incr, cv, cv, indent(&body_code, 2))
+                    format!("BVal {s} = {start_c};\nBVal {e} = {end_c};\nBVal {it_t} = b_unit();\nfor (int64_t {cnt} = ({s}.kind == BV_INT ? {s}.as.i : 0); {cnt} < ({e}.kind == BV_INT ? {e}.as.i : 0); {cnt}++) {{\n{cv} = b_int({cnt});\n{body}\n}}",
+                        it_t = it_t, cnt = cnt, cv = cv, body = indent(&body_code, 2))
+                }
             }
             _ => {
                 let idx = self.fresh();
-                format!("BVal {} = {}; B_CHECK_ERR\nBVal {} = b_unit();\nif ({} == BV_VEC) {{ for (size_t {} = 0; {} < {}.as.v->len; {}++) {{\n{} = {}.as.v->items[{}];\n{}\n}} }} else if ({} == BV_STR) {{ for (size_t {} = 0; {} < {}.as.s->len; {}++) {{\n{} = b_str_n({}.as.s->ptr + {}, 1);\n{}\n}} }}",
-                    it_t, iter, it_t, it_t, idx, idx, it_t, idx, cv, it_t, idx, indent(&body_code, 6),
-                    it_t, idx, idx, it_t, idx, cv, it_t, idx, indent(&body_code, 6))
+                let iter_v = self.fresh();
+                format!("BVal {iter_v} = {iter}; B_CHECK_ERR\nBVal {it_t} = b_unit();\nif ({iter_v}.kind == BV_VEC) {{ for (size_t {idx} = 0; {idx} < {iter_v}.as.v->len; {idx}++) {{\n{cv} = {iter_v}.as.v->items[{idx}];\n{body}\n}} }} else if ({iter_v}.kind == BV_STR) {{ for (size_t {idx} = 0; {idx} < {iter_v}.as.s->len; {idx}++) {{\n{cv} = b_str_n({iter_v}.as.s->ptr + {idx}, 1);\n{body}\n}} }}",
+                    iter_v = iter_v, iter = iter, it_t = it_t, idx = idx, cv = cv, body = indent(&body_code, 6))
             }
         };
         format!("({{ {} {}; }})", indent(&code, 2), it_t)

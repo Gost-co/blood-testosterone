@@ -684,8 +684,9 @@ fn infer_expr_with_env(e: &Expr, res: &CheckResult, mut env: Option<&mut Env>, d
                     return Type::Infer;
                 }
             };
-            if args.len() != sig.params.len() {
-                diags.push(Diagnostic::error("E0306", format!("function '{}' expects {} argument(s), got {}", sig.name, sig.params.len(), args.len()), span.clone()));
+            let required = sig.params.iter().filter(|p| p.default.is_none()).count();
+            if args.len() < required || args.len() > sig.params.len() {
+                diags.push(Diagnostic::error("E0306", format!("function '{}' expects {} to {} argument(s), got {}", sig.name, required, sig.params.len(), args.len()), span.clone()));
             }
             for (i, a) in args.iter().enumerate() {
                 let ety = sub!(&a.value);
@@ -710,8 +711,10 @@ fn infer_expr_with_env(e: &Expr, res: &CheckResult, mut env: Option<&mut Env>, d
             for a in args { let _ = sub!(&a.value); }
             if let Some(info) = res.fns.get(&key) {
                 let sig = &info.def;
-                if args.len() + 1 != sig.params.len() {
-                    diags.push(Diagnostic::error("E0306", format!("method '{}' expects {} argument(s), got {}", key, sig.params.len().saturating_sub(1), args.len()), span.clone()));
+                let total = sig.params.len().saturating_sub(1);
+                let required = sig.params.iter().skip(1).filter(|p| p.default.is_none()).count();
+                if args.len() < required || args.len() > total {
+                    diags.push(Diagnostic::error("E0306", format!("method '{}' expects {} to {} argument(s), got {}", key, required, total, args.len()), span.clone()));
                 }
                 if let Some(en) = vars!() {
                     for svc in &sig.needs { require_service(svc, en, diags, span); }
@@ -1006,6 +1009,20 @@ fn builtin_return_type(path: &str, args: &[Arg], res: &CheckResult) -> Type {
         "std.text.join" => Type::Named("str".into()),
         "std.text.show" | "std.text.to_str" => Type::Named("str".into()),
         "std.slice.new" => Type::Generic("Vec".into(), vec![Type::Infer]),
+        // std.slice free functions (upstream v0.0.29)
+        "std.slice.get" | "std.slice.first" | "std.slice.last" => {
+            let elem = match a0 {
+                Some(Type::Generic(_, mut ts)) => ts.pop().unwrap_or(Type::Infer),
+                Some(Type::Slice(t)) => *t,
+                Some(Type::Array(t, _)) => *t,
+                _ => Type::Infer,
+            };
+            Type::Generic("Option".into(), vec![elem])
+        }
+        "std.slice.map" => Type::Generic("Vec".into(), vec![Type::Infer]),
+        "std.slice.filter" => a0.map(|t| Type::Generic("Vec".into(), vec![t])).unwrap_or(Type::Generic("Vec".into(), vec![Type::Infer])),
+        "std.slice.fold" => Type::Infer,
+        "std.slice.count" => Type::Named("u64".into()),
         "std.time.millis" => Type::Named("u64".into()),
         "std.tasks.sleep" => Type::unit(),
         "std.tasks.race" => a0.unwrap_or(Type::Infer),
@@ -1027,6 +1044,9 @@ fn builtin_method_return(rty: &Type, name: &str, args: &[Arg], res: &CheckResult
     match (base.as_str(), name) {
         ("Vec" | "str" | "Option", "len") => Type::Named("u64".into()),
         ("Vec", "push") | ("Vec", "sort") | ("Vec", "retain") => Type::unit(),
+        // upstream v0.0.29: strings append via s.push(t) (no `+`);
+        // C-side strings are immutable, so push yields the new string
+        ("str", "push") => Type::Named("str".into()),
         ("Vec", "get_cloned") => Type::Generic("Option".into(), vec![elem]),
         ("Vec", "get") => Type::Generic("Option".into(), vec![elem]),
         ("Vec", "view") | ("Vec", "iter") => Type::Generic("Vec".into(), vec![elem]),

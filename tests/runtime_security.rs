@@ -53,7 +53,7 @@ fn build_and_run_named(name: &str, main_body: &str) -> (bool, String) {
 #[test]
 fn runtime_rejects_oversized_vec_fill() {
     let (ok, out) = build_and_run_named("oversize", r#"    // A size that would overflow size_t when scaled by sizeof(BVal).
-    BVal v = b_vec_filled((int64_t)1 << 62, b_int(1));
+    BVal v = b_vec_filled(b_int((int64_t)1 << 62), b_int(1));
     if (b_has_error) {
         printf("rejected\n");
     } else {
@@ -68,7 +68,7 @@ fn runtime_rejects_oversized_vec_fill() {
 
 #[test]
 fn runtime_bounds_check_indexing() {
-    let (ok, out) = build_and_run_named("bounds", r#"    BVal xs = b_vec_filled(3, b_int(7));
+    let (ok, out) = build_and_run_named("bounds", r#"    BVal xs = b_vec_filled(b_int(3), b_int(7));
     BVal oob = b_index(xs, b_int(1000000));
     BVal neg = b_index(xs, b_int(-5));
     BVal oob_get = b_vec_get_cloned(xs, b_int(42));

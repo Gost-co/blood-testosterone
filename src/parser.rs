@@ -286,7 +286,9 @@ impl Parser {
             let name = self.ident()?;
             self.expect(&TokenKind::Colon, "':'")?;
             let ty = self.parse_type()?;
-            params.push(Param { name, ty, mode, span: lo.merge(&self.prev_span()) });
+            // Default parameter values (upstream v0.0.29): `poll: Duration = std.time.millis(1)`.
+            let default = if self.eat(&TokenKind::Eq) { Some(self.parse_expr(0)?) } else { None };
+            params.push(Param { name, ty, mode, default, span: lo.merge(&self.prev_span()) });
             if !self.eat(&TokenKind::Comma) { break; }
         }
         self.expect(&TokenKind::RParen, "')'")?;
@@ -953,14 +955,26 @@ impl Parser {
         let mut ret = None;
         if !self.at(&TokenKind::FatArrow) {
             if self.at(&TokenKind::LParen) {
-                params = self.parse_params()?;
+                // Closure params: `(a, b)` untyped (types inferred) or `(a: T, b: U)` typed.
+                self.bump();
+                while !self.at(&TokenKind::RParen) && !self.at(&TokenKind::Eof) {
+                    let lo = self.span();
+                    let mode = if self.eat(&TokenKind::Mut) { BorrowMode::Mut }
+                        else if self.eat(&TokenKind::Move) { BorrowMode::Move }
+                        else { BorrowMode::Read };
+                    let name = self.ident()?;
+                    let ty = if self.eat(&TokenKind::Colon) { self.parse_type()? } else { Type::Infer };
+                    params.push(Param { name, ty, mode, default: None, span: lo.merge(&self.prev_span()) });
+                    if !self.eat(&TokenKind::Comma) { break; }
+                }
+                self.expect(&TokenKind::RParen, "')'")?;
             } else {
                 let lo = self.span();
                 let mode = if self.eat(&TokenKind::Mut) { BorrowMode::Mut }
                     else if self.eat(&TokenKind::Move) { BorrowMode::Move }
                     else { BorrowMode::Read };
                 let name = self.ident()?;
-                params.push(Param { name, ty: Type::Infer, mode, span: lo.merge(&self.prev_span()) });
+                params.push(Param { name, ty: Type::Infer, mode, default: None, span: lo.merge(&self.prev_span()) });
             }
             if self.eat(&TokenKind::ThinArrow) {
                 ret = Some(self.parse_type()?);

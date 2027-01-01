@@ -117,6 +117,23 @@ pub fn mem_scratch() -> str {
     }
 }
 
+// ---- upstream v0.0.29 sync: defaults, field defaults, push, std.slice ----
+
+pub struct Slot {
+    name: str,
+    qty: u64 = 1,
+}
+
+pub fn greet_with(name: str, punct: str = "!") -> str {
+    let s = "hello, $name"
+    s = s.push(punct)
+    s
+}
+
+pub fn zeros(n: u64 = 3, v: u64 = 0) -> Vec<u64> {
+    std.slice.new(n, v)
+}
+
 test "point update keeps y" {
     let p = shift(Point { x: 1, y: 2 }, 5)
     assert p.x == 6
@@ -152,4 +169,39 @@ test "collections" {
 
 test "memfs roundtrip" {
     assert mem_scratch() == "kept"
+}
+
+test "v0.0.29 defaults and slices" {
+    // struct field defaults + spread + shorthand
+    let s = Slot { name: "disk" }
+    assert s.qty == 1
+    let big = Slot { name: "tape", qty: 9 }
+    assert big.qty == 9
+    let copy = Slot { qty: 4, ..s }
+    assert copy.name == "disk"
+    assert copy.qty == 4
+    // default parameter values
+    assert greet_with("blood") == "hello, blood!"
+    assert greet_with("blood", "?") == "hello, blood?"
+    assert zeros().len() == 3
+    let z = zeros(2, 7)
+    assert (z.get_cloned(0) ?? 0) == 7
+    // inclusive ranges
+    let total = 0
+    for i in 1..=4 {
+        total = total + i
+    }
+    assert total == 10
+    // std.slice free functions with failing closures
+    let xs = [1, 2, 3, 4]
+    assert std.slice.first(xs).unwrap() == 1
+    assert std.slice.last(xs).unwrap() == 4
+    assert std.slice.get(xs, 9) is .None
+    assert std.slice.count(xs, { x => x % 2 == 0 }) == 2
+    assert std.slice.count(std.slice.map(xs, { x => x * 10 }), { y => y > 10 }) == 3
+    assert std.slice.fold(xs, 0, { (acc, x) => acc + x }) == 10
+    // strings append via push (no `+`)
+    let word = "blo"
+    word = word.push("od")
+    assert word == "blood"
 }

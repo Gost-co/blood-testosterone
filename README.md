@@ -169,13 +169,17 @@ pub fn sum_to(n: u64) -> u64 {           // state updates; break carries the val
 | types | `u8..u64`, `i8..i64`, `f32/f64`, `bool`, `str`, `[T]`, `[T; N]`, `Vec<T>`, `Option<T>`, tuples, `view T` | |
 | refinements | `type Percent = u64 where self <= 100` | literals checked at compile time |
 | patterns | `if x is .Some(v)`, guards, `1 \| 2 \| 3`, tuples, structs | exhaustive |
-| closures | `xs.retain { x => x.ok }`, `A -> B` | trailing-closure pipelines |
-| strings | `"$name"`, `"${expr}"`, `$$`, `r#"raw"#` | no printf footguns |
-| structs | defaults, `Point { x: 1, ..old }` update, labeled args `list("ab", offset: 5)` | |
+| closures | `xs.retain { x => x.ok }`, `{ (acc, x) => acc + x }`, `A -> B` | trailing closures; multi-param |
+| strings | `"$name"`, `"${expr}"`, `$$`, `r#"raw"#`, `s.push(t)` append | no printf footguns, no `+` |
+| defaults | `fn f(x: u64 = 3)`, struct field defaults `qty: u64 = 1` | trailing args may be omitted |
+| structs | field defaults, `Point { x: 1, ..old }` update, shorthand `Row { next }`, labeled args `list("ab", offset: 5)` | |
 | derive | `@derive(Copy, std.Eq, std.Show)` | |
-| collections | `sort` `retain` `filter` `get_cloned`, `std.text.join`, `.split`, `.chars` | bounds-checked indexing |
+| collections | `sort` `retain` `filter` `get_cloned`, `std.slice.map/filter/fold/first/last/get/count`, `std.text.join`, `.split`, `.chars` | bounds-checked indexing |
+| loops | `for i in 0..n`, inclusive `1..=n`, `for x in xs { } else { }`, `loop (i = 0, acc = 0)` state loops | `break val` is the loop value |
 | tests | `test "name" { assert ... }`, `std.Tape` property inputs | `--seed N` pins them |
 | services | `std.sys.Stdio/Fs/MemFs`, `std.time`, `std.tasks`, `std.Tape`, `std.mem.Arena` | capability-checked |
+
+> **synced with upstream [`v0.0.29`](https://github.com/anomalyco/blood/releases/tag/v0.0.29) (2026-12-31):** default parameter values, struct field defaults + `..spread` update + shorthand, inclusive `..=` ranges, `for`/`else`, `fail .Variant { payload }`, multi-param closures, `$$` escape, `s.push(t)` append, and the `std.slice` free-function set — tracked against the current [language guide](https://github.com/anomalyco/blood/blob/dev/docs/guide/language.md). `let` is mutable by default (upstream removed `mut` on bindings); `mut`/`move` remain on parameters and call sites.
 
 ## 🔒 security model
 

@@ -276,7 +276,7 @@
 <section id="playground">
   <div class="wrap reveal">
     <h2>the playground</h2>
-    <p class="sub">a real simulator for a subset of Blood, running entirely in your browser — functions, <code>loop</code>-with-state, closures, capabilities, moves and <code>match</code>. edit the code and press <b>Run</b> (or Ctrl+Enter). everything below actually executes.</p>
+    <p class="sub">a real simulator for a subset of Blood, running entirely in your browser — functions with default arguments, <code>loop</code>-with-state, closures, capabilities, moves, <code>match</code> and <code>1..=n</code> ranges. edit the code and press <b>Run</b> (or Ctrl+Enter). everything below actually executes.</p>
     <p class="note">no server, no install — the same pipeline concepts the real compiler enforces, miniaturized. the real toolchain compiles this to a native binary via C; here a tiny interpreter runs it for you.</p>
     <div class="sp-tabs" id="spTabs"></div>
     <div class="sp-run">
@@ -504,7 +504,7 @@
       <div class="card"><div class="ic">λ</div><h3>Closures</h3><p>Trailing-closure calls, captures checked by the compiler, fn types A -&gt; B.</p></div>
       <div class="card"><div class="ic">❝</div><h3>Strings</h3><p>$name + ${expr} interpolation, raw strings, split / trim / join / chars.</p></div>
       <div class="card"><div class="ic">⌘</div><h3>Refinements</h3><p>type T = u64 where self &lt;= 100; runtime .check() validation.</p></div>
-      <div class="card"><div class="ic">▣</div><h3>Collections</h3><p>Vec&lt;T&gt; ops, ranges, bounds-checked indexing, std.slice.new, std.text.join.</p></div>
+      <div class="card"><div class="ic">▣</div><h3>Collections</h3><p>Vec&lt;T&gt; ops, inclusive ranges, bounds-checked indexing, std.slice map/filter/fold/first/last/get/count, std.text.join.</p></div>
       <div class="card"><div class="ic">✦</div><h3>Property tests</h3><p>test blocks, std.Tape random inputs, --seed pinning, asserts with source excerpts.</p></div>
       <div class="card"><div class="ic">⟳</div><h3>Incremental cache</h3><p>SHA-256 content-addressed artifacts with integrity verification on every lookup.</p></div>
       <div class="card"><div class="ic">⬢</div><h3>Native backend</h3><p>Deterministic C11 + embedded single-header runtime; cc / gcc / clang, no LLVM needed.</p></div>
@@ -722,7 +722,7 @@ class BloodErr extends Error{
 }
 function bloodLex(src){
   const T=[];let i=0,line=1;
-  const two=['==','!=','>=','<=','&&','||','..','=>','??','->'];
+  const two=['==','!=','>=','<=','&&','||','..=','..','=>','??','->'];
   while(i<src.length){
     const c=src[i];
     if(c==='\n'){line++;i++;continue}
@@ -747,6 +747,8 @@ function bloodLex(src){
       if(j>=src.length)throw new BloodErr('unterminated string',line);
       T.push({t:'s',v:s,line});i=j+1;continue;
     }
+    const th=src.slice(i,i+3);
+    if(th==='..='){T.push({t:'op',v:th,line});i+=3;continue}
     const tw=src.slice(i,i+2);
     if(two.includes(tw)){T.push({t:'op',v:tw,line});i+=2;continue}
     if(c==='?'){i++;continue}                      // lone ? (propagate) is a no-op in the playground
@@ -783,8 +785,11 @@ function bloodParse(T){
   function parseParams(){
     const ps=[];expect('(');
     while(peek().t!==')'){
-      ps.push(expect('w').v);
-      if(isOp(':')){next();while(!isOp(',')&&peek().t!==')')next()}
+      const nm=expect('w').v;
+      if(isOp(':')){next();while(peek().t!==','&&peek().t!==')'&&!isOp('='))next()}
+      let def=null;
+      if(isOp('=')){next();def=parseExpr()}          // default param value (v0.0.29)
+      ps.push({name:nm,def});
       if(peek().t===',')next();
     }
     expect(')');return ps;
@@ -829,9 +834,9 @@ function bloodParse(T){
     const nm=expect('w').v;
     if(!eatW('in'))err("expected 'in' in for-loop",peek());
     const from=parseExpr();
-    let to=null;
-    if(isOp('..')){next();to=parseExpr()}
-    return {k:'for',name:nm,from,to,body:parseBlock()};
+    let to=null,incl=false;
+    if(isOp('..=')||isOp('..')){incl=isOp('..=');next();to=parseExpr()}
+    return {k:'for',name:nm,from,to,incl,body:parseBlock()};
   }
   function parseProvide(){
     next();expect('{');
@@ -1028,6 +1033,9 @@ function bloodRun(src){
     'std.text.upper':a=>String(a[0]).toUpperCase(),
     'std.text.lower':a=>String(a[0]).toLowerCase(),
     'std.text.len':a=>String(a[0]).length,
+    'std.slice.get':a=>Array.isArray(a[0])?(a[1]>=0&&a[1]<a[0].length)?a[0][Math.floor(a[1])]:null:null,
+    'std.slice.first':a=>Array.isArray(a[0])&&a[0].length?a[0][0]:null,
+    'std.slice.last':a=>Array.isArray(a[0])&&a[0].length?a[0][a[0].length-1]:null,
   };
   const ARRM={map:(xs,f)=>xs.map(f),filter:(xs,f)=>xs.filter(f),retain:(xs,f)=>xs.filter(f),each:(xs,f)=>{xs.forEach(f);return null},sort:xs=>xs.slice().sort((a,b)=>a-b)};
 
@@ -1102,7 +1110,7 @@ function bloodRun(src){
       case 'for':{
         const seq=ev(st.from,env);
         let iter=[];
-        if(st.to!==null&&st.to!==undefined){for(let i=Math.floor(seq);i<Math.floor(ev(st.to,env));i++)iter.push(i)}
+        if(st.to!==null&&st.to!==undefined){const hi=Math.floor(ev(st.to,env));for(let i=Math.floor(seq);i<(st.incl?hi+1:hi);i++)iter.push(i)}
         else if(Array.isArray(seq))iter=seq;
         else throw new BloodErr('for expects a range or a list',st.line);
         let last=null;
@@ -1127,10 +1135,16 @@ function bloodRun(src){
       case 'num':return e.v;
       case 'bool':return e.v;
       case 'str':{
-        return e.v.replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g,(m,n)=>{
-          const v=lookup(n,e.line,env);
-          return typeof v==='string'?v:fmt(v);
-        });
+        return e.v.replace(/\$\$/g,'\u0000')
+          .replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g,(m,n)=>{
+            const v=lookup(n,e.line,env);
+            return typeof v==='string'?v:fmt(v);
+          })
+          .replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g,(m,n)=>{
+            const v=lookup(n,e.line,env);
+            return typeof v==='string'?v:fmt(v);
+          })
+          .replace(/\u0000/g,'$');
       }
       case 'name':return lookup(e.name,e.line,env);
       case 'tag':return {__tag:e.tag,__data:e.data?e.data.map(x=>ev(x,env)):null};
@@ -1251,9 +1265,13 @@ function bloodRun(src){
     if(BUILTINS[path])return BUILTINS[path](args);
     const f=fns[path];
     if(f){
-      if(args.length!==f.params.length)throw new BloodErr("'"+path+"' expects "+f.params.length+" argument(s), got "+args.length,e.line);
+      const required=f.params.filter(p=>p.def===null).length;
+      if(args.length<required||args.length>f.params.length)throw new BloodErr("'"+path+"' expects "+required+(f.params.length>required?" to "+f.params.length:"")+" argument(s), got "+args.length,e.line);
       const fe=envNew(G);
-      f.params.forEach((pn,i)=>{fe.vars[pn]=args[i]});
+      f.params.forEach((pn,i)=>{
+        if(i<args.length)fe.vars[pn.name]=args[i];
+        else fe.vars[pn.name]=ev(pn.def,fe);          // default value
+      });
       fnStack.push(f);
       try{return interpBlock(f.body,fe)}finally{fnStack.pop()}
     }
@@ -1276,6 +1294,7 @@ function bloodRun(src){
           if(m==='lower')return base.toLowerCase();
           if(m==='trim')return base.trim();
           if(m==='split')return base.split(args[0]||'');
+          if(m==='push')return base+(args.length&&typeof args[0]==='string'?args[0]:fmt(args[0]||''));
         }
       }
     }
@@ -1359,7 +1378,27 @@ fn area(s) -> i64 {
 
 show(area(.Rect(3, 4)))
 show(area(.Circle(2)))
-show(area(.Empty))`
+show(area(.Empty))`,
+"defaults & slices":`// upstream v0.0.29 — default args, push append, std.slice, 1..=n
+fn greet(name: str, punct: str = "!") -> str {
+    let s = "hello, $name"
+    s = s.push(punct)
+    s
+}
+
+show(greet("blood"))
+show(greet("world", "?"))
+
+let total = 0
+for i in 1..=4 {
+    total = total + i
+}
+show(total)
+
+let xs = [10, 20, 30]
+show(std.slice.first(xs))
+show(std.slice.last(xs))
+show(std.slice.get(xs, 9))   // bounds-checked: ()`
 };
 let spCur='hello';
 function spRenderTabs(){

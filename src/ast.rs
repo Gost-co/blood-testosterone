@@ -125,6 +125,9 @@ pub struct Param {
     pub name: String,
     pub ty: Type,
     pub mode: BorrowMode,
+    /// Default value for trailing parameters: `fn f(x: u64 = 3)`.
+    /// Matches upstream v0.0.29 ("options: X = X {}" style defaults).
+    pub default: Option<Expr>,
     pub span: Span,
 }
 

@@ -12,6 +12,7 @@ Blood is a systems programming language (upstream: https://github.com/anomalyco/
 - Landing page (live): https://blood-testosterone.vercel.app · in-repo copy: docs/index.html
 - Brochure: docs/blood-rs.pdf (in-repo)
 - Interactive playground: browser simulator for a Blood subset (functions, loop-with-state, closures, capabilities, moves, match) on the landing page — runs client-side, no install
+- Upstream sync: tracks anomalyco/blood v0.0.29 (2026-12-31) language — default parameter values, struct field defaults with ..spread update and shorthand, inclusive 1..=n ranges, for/else, fail .Variant { payload }, multi-param closures, $$ escape, s.push(t) append (no +), std.slice.map/filter/fold/first/last/get/count free functions; let is mutable by default (mut/move stay on params and call sites)
 - Language reference (upstream): https://github.com/anomalyco/blood/blob/dev/docs/guide/language.md
 
 ## What is implemented (all working, all tested)

@@ -202,14 +202,15 @@ static BVal b_vec_get(BVal vec, int64_t idx) {
     return v->items[idx];
 }
 
-static BVal b_vec_filled(int64_t n, BVal item) {
-    if (n < 0) n = 0;
-    if ((uint64_t)n > (uint64_t)(B_SIZE_MAX / sizeof(BVal)) / 2) {
+static BVal b_vec_filled(BVal n, BVal item) {
+    int64_t count = n.kind == BV_INT ? n.as.i : 0;
+    if (count < 0) count = 0;
+    if ((uint64_t)count > (uint64_t)(B_SIZE_MAX / sizeof(BVal)) / 2) {
         b_error_set("allocation_too_large", b_str("requested vector size overflows memory"));
         return b_vec_empty();
     }
-    BVal v = b_vec_cap((size_t)n);
-    for (int64_t i = 0; i < n; i++) b_vec_push(v, item);
+    BVal v = b_vec_cap((size_t)count);
+    for (int64_t i = 0; i < count; i++) b_vec_push(v, item);
     return v;
 }
 
@@ -750,6 +751,41 @@ static BVal b_vec_filter(BVal vec, BVal pred) {
     return out;
 }
 
+/* std.slice free functions (upstream v0.0.29) */
+static BVal b_closure_call(BVal cl, BVal *args, size_t n); /* defined below */
+
+static BVal b_vec_map(BVal vec, BVal f) {
+    if (vec.kind != BV_VEC || f.kind != BV_CLOSURE) return b_vec_empty();
+    BVal out = b_vec_empty();
+    for (size_t i = 0; i < vec.as.v->len; i++) {
+        BVal arg = vec.as.v->items[i];
+        b_vec_push(out, b_closure_call(f, &arg, 1));
+    }
+    return out;
+}
+
+static BVal b_vec_fold(BVal vec, BVal init, BVal f) {
+    BVal acc = init;
+    if (vec.kind != BV_VEC || f.kind != BV_CLOSURE) return acc;
+    for (size_t i = 0; i < vec.as.v->len; i++) {
+        BVal args[2];
+        args[0] = acc;
+        args[1] = vec.as.v->items[i];
+        acc = b_closure_call(f, args, 2);
+    }
+    return acc;
+}
+
+static BVal b_vec_first(BVal v) {
+    if (v.kind == BV_VEC && v.as.v->len > 0) return b_option_some(v.as.v->items[0]);
+    return b_option_none();
+}
+
+static BVal b_vec_last(BVal v) {
+    if (v.kind == BV_VEC && v.as.v->len > 0) return b_option_some(v.as.v->items[v.as.v->len - 1]);
+    return b_option_none();
+}
+
 static BVal b_time_millis(void) {
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
@@ -806,6 +842,12 @@ static BVal b_str_cat(BVal a, BVal b) {
     memcpy(p, x.as.s->ptr, x.as.s->len);
     memcpy(p + x.as.s->len, y.as.s->ptr, y.as.s->len);
     return b_str_n(p, n);
+}
+
+/* s.push(t) appends (upstream v0.0.29: strings have no `+`); vec.push keeps working */
+static BVal b_push(BVal v, BVal item) {
+    if (v.kind == BV_STR) return b_str_cat(v, item);
+    return b_vec_push(v, item);
 }
 
 static int64_t b_field_index(BVal v, const char *name) {
